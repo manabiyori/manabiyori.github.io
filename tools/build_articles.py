@@ -1,0 +1,176 @@
+# -*- coding: utf-8 -*-
+"""勉強のコツ記事（articles/）を生成するスクリプト。
+
+使い方：プロジェクトのフォルダで  python tools/build_articles.py
+- 本文は tools/articles_content.py を編集する
+- 生成されるもの：articles/*.html、articles/index.html、sitemap.xml
+"""
+import html
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from articles_content import ARTICLES  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://study-hub777.github.io/"
+CSS_VER = "18"
+PUBLISHED = "2026-12-05"
+BY_SLUG = {a["slug"]: a for a in ARTICLES}
+
+THEME_SCRIPT = """  <script>
+    (function () {
+      try {
+        var d = JSON.parse(localStorage.getItem('studyhub:v1') || '{}');
+        var t = (d.settings && d.settings.theme) || 'system';
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#0b0f1a' : '#f4f6fb';
+      } catch (e) {}
+    })();
+  </script>"""
+
+
+def head(title, desc, url, og_type="article", extra=""):
+    e = html.escape
+    return f"""<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="{e(desc)}">
+  <meta name="theme-color" content="#0b0f1a">
+  <link rel="canonical" href="{url}">
+  <meta property="og:type" content="{og_type}">
+  <meta property="og:site_name" content="StudyHub">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:title" content="{e(title)}">
+  <meta property="og:description" content="{e(desc)}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{SITE}icons/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>{e(title)} | StudyHub</title>
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="../css/style.css?v={CSS_VER}">
+{THEME_SCRIPT}
+{extra}</head>
+<body class="doc-page">
+  <header class="doc-header">
+    <a class="brand" href="../" aria-label="StudyHub トップへ">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">StudyHub</span>
+    </a>
+    <nav class="doc-nav" aria-label="メニュー">
+      <a href="./">勉強のコツ</a>
+      <a class="btn btn-primary btn-sm" href="../#dashboard">アプリを開く</a>
+    </nav>
+  </header>
+"""
+
+
+FOOT = """  <footer class="footer doc-footer">
+    <span>© StudyHub</span>
+    <nav class="footer-links" aria-label="サイト情報">
+      <a href="../">ホーム</a>
+      <a href="./">勉強のコツ</a>
+      <a href="../privacy.html">プライバシーポリシー</a>
+      <a href="../terms.html">利用規約</a>
+    </nav>
+  </footer>
+</body>
+</html>
+"""
+
+
+def card(a):
+    e = html.escape
+    return (f'      <a class="article-card" href="{a["slug"]}.html">\n'
+            f'        <span class="article-tag">{e(a["tag"])}</span>\n'
+            f'        <strong>{e(a["short"])}</strong>\n'
+            f'        <span class="article-card-desc">{e(a["desc"])}</span>\n'
+            f'        <span class="article-card-meta">約{a["min"]}分で読めます</span>\n'
+            f'      </a>\n')
+
+
+def build_article(a):
+    e = html.escape
+    url = f'{SITE}articles/{a["slug"]}.html'
+    ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "Article", "headline": a["title"], "description": a["desc"],
+             "datePublished": PUBLISHED, "dateModified": PUBLISHED, "inLanguage": "ja",
+             "image": SITE + "icons/og-image.png", "mainEntityOfPage": url,
+             "author": {"@type": "Organization", "name": "StudyHub編集部"},
+             "publisher": {"@type": "Organization", "name": "StudyHub", "logo": {"@type": "ImageObject", "url": SITE + "icons/icon-512.png"}}},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "StudyHub", "item": SITE},
+                {"@type": "ListItem", "position": 2, "name": "勉強のコツ", "item": SITE + "articles/"},
+                {"@type": "ListItem", "position": 3, "name": a["short"], "item": url}]},
+        ],
+    }
+    extra = f'  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
+    h, d, link, btn = a["cta"]
+    related = "".join(card(BY_SLUG[s]) for s in a["related"])
+    y, m, dd = PUBLISHED.split("-")
+    return head(a["title"], a["desc"], url, "article", extra) + f"""  <main class="doc article">
+    <nav class="breadcrumb" aria-label="現在の位置"><a href="../">ホーム</a><span aria-hidden="true">›</span><a href="./">勉強のコツ</a><span aria-hidden="true">›</span><span>{e(a["short"])}</span></nav>
+    <span class="article-tag">{e(a["tag"])}</span>
+    <h1>{e(a["title"])}</h1>
+    <p class="doc-meta">{int(y)}年{int(m)}月{int(dd)}日 ・ 約{a["min"]}分で読めます ・ StudyHub編集部</p>
+{a["body"].strip()}
+
+    <aside class="article-cta">
+      <strong>{e(h)}</strong>
+      <p>{e(d)}</p>
+      <a class="btn btn-primary" href="{link}">{e(btn)}</a>
+    </aside>
+
+    <section class="related">
+      <h2>あわせて読みたい</h2>
+      <div class="article-grid">
+{related}      </div>
+    </section>
+  </main>
+""" + FOOT
+
+
+def build_index():
+    url = SITE + "articles/"
+    title = "勉強のコツ｜集中・計画・暗記・習慣の方法をわかりやすく解説"
+    desc = "ポモドーロ・テクニック、テスト勉強の計画、暗記のコツ、勉強習慣の続け方など、中高生にも役立つ勉強法をわかりやすくまとめました。"
+    cards = "".join(card(a) for a in ARTICLES)
+    return head(title, desc, url, "website") + f"""  <main class="doc article">
+    <nav class="breadcrumb" aria-label="現在の位置"><a href="../">ホーム</a><span aria-hidden="true">›</span><span>勉強のコツ</span></nav>
+    <h1>勉強のコツ</h1>
+    <p class="doc-meta">集中・計画・暗記・習慣づくりに役立つ方法をまとめました。読んだらすぐに StudyHub で試せます。</p>
+    <div class="article-grid">
+{cards}    </div>
+  </main>
+""" + FOOT
+
+
+def build_sitemap():
+    urls = [(SITE, "weekly", "1.0"), (SITE + "articles/", "weekly", "0.8")]
+    urls += [(f'{SITE}articles/{a["slug"]}.html', "monthly", "0.7") for a in ARTICLES]
+    urls += [(SITE + "privacy.html", "yearly", "0.3"), (SITE + "terms.html", "yearly", "0.3")]
+    body = "\n".join(f"  <url><loc>{u}</loc><changefreq>{c}</changefreq><priority>{p}</priority></url>" for u, c, p in urls)
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n'
+
+
+def write(path, text):
+    with open(os.path.join(ROOT, path), "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+if __name__ == "__main__":
+    for s in (s for a in ARTICLES for s in a["related"]):
+        assert s in BY_SLUG, f"related に存在しない記事: {s}"
+    os.makedirs(os.path.join(ROOT, "articles"), exist_ok=True)
+    for a in ARTICLES:
+        write(f'articles/{a["slug"]}.html', build_article(a))
+    write("articles/index.html", build_index())
+    write("sitemap.xml", build_sitemap())
+    print(f"生成しました：記事 {len(ARTICLES)} 本 + 一覧 + sitemap.xml")

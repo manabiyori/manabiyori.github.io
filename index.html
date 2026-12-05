@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="StudyHub">
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=18">
   <script>
     // チラつき防止：描画前にテーマを適用
     (function () {
@@ -205,6 +205,9 @@
             <a class="card quick-item" href="#analytics"><svg class="icon"><use href="#i-chart"/></svg><span><strong>学習分析</strong><small>日別・教科別のグラフ</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
             <a class="card quick-item" href="#settings"><svg class="icon"><use href="#i-gear"/></svg><span><strong>設定・データ</strong><small>テーマ・バックアップ</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
           </div>
+
+          <h2 class="section-title">今日の勉強のコツ</h2>
+          <a class="card quick-item tip-card" id="tip-card" href="articles/"><svg class="icon"><use href="#i-book"/></svg><span><strong id="tip-title">勉強のコツを読む</strong><small id="tip-desc">集中・計画・暗記・習慣づくりの方法</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
         </section>
 
         <!-- ===== ポモドーロタイマー ===== -->
@@ -549,6 +552,7 @@
       <footer class="footer">
         <span>© StudyHub ・ データはこの端末にのみ保存されます</span>
         <nav class="footer-links" aria-label="サイト情報">
+          <a href="articles/">勉強のコツ</a>
           <a href="privacy.html">プライバシーポリシー</a>
           <a href="terms.html">利用規約</a>
         </nav>
@@ -667,13 +671,13 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/app.js?v=17"></script>
-  <script src="js/timer.js?v=17"></script>
-  <script src="js/todo.js?v=17"></script>
-  <script src="js/plan.js?v=17"></script>
-  <script src="js/tests.js?v=17"></script>
-  <script src="js/analytics.js?v=17"></script>
-  <script src="js/backup.js?v=17"></script>
+  <script src="js/app.js?v=18"></script>
+  <script src="js/timer.js?v=18"></script>
+  <script src="js/todo.js?v=18"></script>
+  <script src="js/plan.js?v=18"></script>
+  <script src="js/tests.js?v=18"></script>
+  <script src="js/analytics.js?v=18"></script>
+  <script src="js/backup.js?v=18"></script>
   <script>
     // オフライン対応（http/https で開いたときだけ。file:// では登録しない）
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

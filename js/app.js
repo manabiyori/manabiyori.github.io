@@ -257,9 +257,33 @@
      --------------------------------------------------------- */
   const RING_LEN = 2 * Math.PI * 52; // circle r=52
 
+  // 今日の勉強のコツ（articles/ の記事を日替わりで紹介）
+  const TIPS = [
+    ['pomodoro', 'ポモドーロ・テクニックのやり方', '25分集中＋5分休憩で勉強がはかどる'],
+    ['test-plan', 'テスト2週間前からの勉強計画', 'テスト日から逆算するスケジュールのコツ'],
+    ['motivation', 'やる気が出ないときの対処法', '「まず5分」で始めるための7つの工夫'],
+    ['focus', '集中力を続ける方法', 'スマホ対策と環境づくり'],
+    ['memorize', '効率のいい暗記のコツ', '思い出す練習と間隔をあけた復習'],
+    ['record', '勉強時間を記録するメリット', '記録をつけると勉強が続く理由'],
+    ['todo', 'ToDoリストで勉強を管理する方法', 'やることを「見える化」するコツ'],
+    ['review', '定期テストの振り返り方', '次のテストで点数を上げる見直し'],
+    ['habit', '勉強習慣を続けるコツ', '三日坊主にならない5つの工夫'],
+    ['break', '休憩の上手な取り方', '時間の目安とおすすめの過ごし方'],
+  ];
+  function renderTip(today) {
+    const card = $('#tip-card');
+    if (!card) return;
+    const day = Math.floor(new Date(today + 'T00:00:00').getTime() / 86400000);
+    const [slug, title, desc] = TIPS[((day % TIPS.length) + TIPS.length) % TIPS.length];
+    card.href = `articles/${slug}.html`;
+    $('#tip-title').textContent = title;
+    $('#tip-desc').textContent = desc;
+  }
+
   function renderDashboard() {
     const d = Store.data;
     const today = dateKey();
+    renderTip(today);
 
     // 今日の勉強時間
     const todayMin = d.sessions

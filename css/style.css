@@ -1062,3 +1062,42 @@ button, a, summary, label, .check, .switch, .cal-day { -webkit-tap-highlight-col
   background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .footer { align-items: center; }
+
+/* =========================================================
+   勉強のコツ（記事ページ）
+   ========================================================= */
+.doc-nav { display: flex; align-items: center; gap: 14px; }
+.doc-nav > a:not(.btn) { color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: none; }
+.doc-nav > a:not(.btn):hover { color: var(--text); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; font-size: 12px; color: var(--muted); }
+.breadcrumb a { color: var(--muted); }
+.article-tag {
+  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.article h1 { margin-top: 10px; }
+.article h3 { margin: 20px 0 4px; font-size: 16px; }
+.doc-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; line-height: 1.6; display: block; overflow-x: auto; }
+.doc-table th, .doc-table td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; min-width: 7em; }
+.doc-table th { background: var(--track); font-weight: 700; }
+.article-cta {
+  margin: 36px 0 8px; padding: 22px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent-2) 12%, transparent));
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.article-cta strong { display: block; font-size: 17px; }
+.article-cta p { margin: 6px 0 14px; font-size: 14px; }
+.article-cta .btn { text-decoration: none; color: #fff; }
+.article-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+.article-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text) !important; text-decoration: none;
+  transition: transform .2s var(--ease), border-color .2s;
+}
+.article-card .article-tag { align-self: flex-start; }
+.article-card strong { font-size: 16px; line-height: 1.5; }
+.article-card-desc { font-size: 13px; line-height: 1.7; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.article-card-meta { margin-top: auto; font-size: 12px; color: var(--muted); }
+@media (hover: hover) { .article-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 40%, transparent); } }
+.related h2 { border-top: none; padding-top: 0; }
+@media (max-width: 480px) { .doc-nav > a:not(.btn) { font-size: 13px; } .doc-nav { gap: 10px; } }
