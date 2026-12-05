@@ -1,5 +1,5 @@
 /* =========================================================
-   StudyHub — app.js
+   マナビヨリ — app.js
    STEP 1: アプリの骨組み（データ保存・画面切替・テーマ・ダッシュボード）
    ========================================================= */
 (() => {
@@ -115,7 +115,7 @@
         this.data = normalize(raw ? JSON.parse(raw) : null);
       } catch (e) {
         // 破損データは上書きせず退避してから初期化
-        console.error('[StudyHub] 読み込み失敗', e);
+        console.error('[マナビヨリ] 読み込み失敗', e);
         try {
           const broken = localStorage.getItem(STORAGE_KEY);
           if (broken) localStorage.setItem(`${STORAGE_KEY}:broken:${Date.now()}`, broken);
@@ -131,7 +131,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
         return true;
       } catch (e) {
-        console.error('[StudyHub] 保存失敗', e);
+        console.error('[マナビヨリ] 保存失敗', e);
         toast('保存に失敗しました（ストレージ容量またはプライベートモードを確認してください）');
         return false;
       }
@@ -232,7 +232,7 @@
 
   let currentRoute = 'dashboard';
   const pageTitle = () =>
-    (currentRoute === 'dashboard' ? 'StudyHub — 勉強を、もっとシンプルに。' : `${ROUTES[currentRoute]} | StudyHub`);
+    (currentRoute === 'dashboard' ? 'マナビヨリ — 勉強を、もっとシンプルに。' : `${ROUTES[currentRoute]} | マナビヨリ`);
 
   function route() {
     const name = location.hash.slice(1);

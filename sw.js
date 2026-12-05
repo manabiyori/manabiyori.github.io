@@ -1,8 +1,8 @@
-/* StudyHub Service Worker — オフライン対応
+/* マナビヨリ Service Worker — オフライン対応
    ・ページ本体（HTML）はネット優先：更新がすぐ届き、圏外ではキャッシュで開く
    ・CSS/JS/アイコンはキャッシュ優先：?v= 付きなので更新時はURLごと変わる
    ・ユーザーの学習データはLocalStorageにあり、ここでは一切扱わない */
-const VERSION = 'v21';
+const VERSION = 'v22';
 const CACHE = `studyhub-${VERSION}`;
 const ASSETS = [
   './',
@@ -10,15 +10,15 @@ const ASSETS = [
   './manifest.webmanifest',
   './privacy.html',
   './terms.html',
-  './css/style.css?v=21',
-  './js/app.js?v=21',
-  './js/timer.js?v=21',
-  './js/todo.js?v=21',
-  './js/plan.js?v=21',
-  './js/tests.js?v=21',
-  './js/analytics.js?v=21',
-  './js/backup.js?v=21',
-  './js/reminders.js?v=21',
+  './css/style.css?v=22',
+  './js/app.js?v=22',
+  './js/timer.js?v=22',
+  './js/todo.js?v=22',
+  './js/plan.js?v=22',
+  './js/tests.js?v=22',
+  './js/analytics.js?v=22',
+  './js/backup.js?v=22',
+  './js/reminders.js?v=22',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -65,7 +65,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// 通知をタップしたら、開いている StudyHub を前面に出して該当画面へ（なければ新しく開く）
+// 通知をタップしたら、開いている マナビヨリ を前面に出して該当画面へ（なければ新しく開く）
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const hash = (event.notification.data && event.notification.data.url) || '#dashboard';

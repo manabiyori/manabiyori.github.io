@@ -15,7 +15,7 @@ from articles_content import ARTICLES  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://study-hub777.github.io/"
-CSS_VER = "21"
+CSS_VER = "22"
 PUBLISHED = "2026-12-05"
 BY_SLUG = {a["slug"]: a for a in ARTICLES}
 TAG_ORDER = ["集中", "計画", "勉強法", "習慣", "教科別", "テスト"]
@@ -44,14 +44,14 @@ def head(title, desc, url, og_type="article", extra=""):
   <meta name="theme-color" content="#0b0f1a">
   <link rel="canonical" href="{url}">
   <meta property="og:type" content="{og_type}">
-  <meta property="og:site_name" content="StudyHub">
+  <meta property="og:site_name" content="マナビヨリ">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:title" content="{e(title)}">
   <meta property="og:description" content="{e(desc)}">
   <meta property="og:url" content="{url}">
   <meta property="og:image" content="{SITE}icons/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <title>{e(title)} | StudyHub</title>
+  <title>{e(title)} | マナビヨリ</title>
   <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="stylesheet" href="../css/style.css?v={CSS_VER}">
@@ -59,9 +59,9 @@ def head(title, desc, url, og_type="article", extra=""):
 {extra}</head>
 <body class="doc-page">
   <header class="doc-header">
-    <a class="brand" href="../" aria-label="StudyHub トップへ">
+    <a class="brand" href="../" aria-label="マナビヨリトップへ">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">StudyHub</span>
+      <span class="brand-name">マナビヨリ</span>
     </a>
     <nav class="doc-nav" aria-label="メニュー">
       <a href="./">勉強のコツ</a>
@@ -72,7 +72,7 @@ def head(title, desc, url, og_type="article", extra=""):
 
 
 FOOT = """  <footer class="footer doc-footer">
-    <span>© StudyHub</span>
+    <span>© マナビヨリ</span>
     <nav class="footer-links" aria-label="サイト情報">
       <a href="../">ホーム</a>
       <a href="./">勉強のコツ</a>
@@ -105,10 +105,10 @@ def build_article(a):
             {"@type": "Article", "headline": a["title"], "description": a["desc"],
              "datePublished": PUBLISHED, "dateModified": PUBLISHED, "inLanguage": "ja",
              "image": SITE + "icons/og-image.png", "mainEntityOfPage": url,
-             "author": {"@type": "Organization", "name": "StudyHub編集部"},
-             "publisher": {"@type": "Organization", "name": "StudyHub", "logo": {"@type": "ImageObject", "url": SITE + "icons/icon-512.png"}}},
+             "author": {"@type": "Organization", "name": "マナビヨリ編集部"},
+             "publisher": {"@type": "Organization", "name": "マナビヨリ", "logo": {"@type": "ImageObject", "url": SITE + "icons/icon-512.png"}}},
             {"@type": "BreadcrumbList", "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "StudyHub", "item": SITE},
+                {"@type": "ListItem", "position": 1, "name": "マナビヨリ", "item": SITE},
                 {"@type": "ListItem", "position": 2, "name": "勉強のコツ", "item": SITE + "articles/"},
                 {"@type": "ListItem", "position": 3, "name": a["short"], "item": url}]},
         ],
@@ -121,7 +121,7 @@ def build_article(a):
     <nav class="breadcrumb" aria-label="現在の位置"><a href="../">ホーム</a><span aria-hidden="true">›</span><a href="./">勉強のコツ</a><span aria-hidden="true">›</span><span>{e(a["short"])}</span></nav>
     <span class="article-tag">{e(a["tag"])}</span>
     <h1>{e(a["title"])}</h1>
-    <p class="doc-meta">{int(y)}年{int(m)}月{int(dd)}日 ・ 約{a["min"]}分で読めます ・ StudyHub編集部</p>
+    <p class="doc-meta">{int(y)}年{int(m)}月{int(dd)}日 ・ 約{a["min"]}分で読めます ・ マナビヨリ編集部</p>
 {a["body"].strip()}
 
     <aside class="article-cta">
@@ -156,7 +156,7 @@ def build_index():
     return head(title, desc, url, "website") + f"""  <main class="doc article">
     <nav class="breadcrumb" aria-label="現在の位置"><a href="../">ホーム</a><span aria-hidden="true">›</span><span>勉強のコツ</span></nav>
     <h1>勉強のコツ</h1>
-    <p class="doc-meta">集中・計画・勉強法・習慣づくりに役立つ方法を{len(ARTICLES)}本まとめました。読んだらすぐに StudyHub で試せます。</p>
+    <p class="doc-meta">集中・計画・勉強法・習慣づくりに役立つ方法を{len(ARTICLES)}本まとめました。読んだらすぐにマナビヨリで試せます。</p>
     <nav class="tag-chips" aria-label="カテゴリ">{chips}</nav>
 {sections}  </main>
 """ + FOOT

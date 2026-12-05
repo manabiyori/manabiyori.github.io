@@ -1,9 +1,9 @@
 /* =========================================================
-   StudyHub — reminders.js
+   マナビヨリ — reminders.js
    期限のお知らせ
    - ダッシュボードの「期限が近いもの」（期限切れ・今日・明日のToDo、今日の計画、3日以内のテスト）
    - 設定した時刻になったら、1日1回だけ通知
-     ※ サーバーを使わないため、StudyHub を開いている間（別のタブ・バックグラウンドを含む）だけ届く
+     ※ サーバーを使わないため、マナビヨリを開いている間（別のタブ・バックグラウンドを含む）だけ届く
    ========================================================= */
 (() => {
   'use strict';
@@ -91,7 +91,7 @@
     const items = collect();
     if (!items.length) return;
     markSent(); // 先に記録して、複数タブからの重複通知を防ぐ
-    await SH.showNotification(`StudyHub：期限が近いものが${items.length}件あります`, {
+    await SH.showNotification(`マナビヨリ：期限が近いものが${items.length}件あります`, {
       body: summary(items), tag: 'studyhub-remind', url: '#dashboard',
     });
   }
@@ -122,11 +122,11 @@
     $('#remind-test').hidden = !toggle.checked;
     const note = $('#remind-note');
     if (perm === 'unsupported') {
-      note.textContent = 'このブラウザは通知に対応していません。期限が近いものはダッシュボードに表示されます。iPhoneでは、ホーム画面に追加したStudyHubから通知を使えます。';
+      note.textContent = 'このブラウザは通知に対応していません。期限が近いものはダッシュボードに表示されます。iPhoneでは、ホーム画面に追加したマナビヨリから通知を使えます。';
     } else if (perm === 'denied') {
       note.textContent = '通知がブロックされています。ブラウザのサイト設定で通知を許可すると使えます。';
     } else {
-      note.textContent = 'StudyHubを開いている間（別のタブやバックグラウンドを含む）に、1日1回お知らせします。アプリを完全に閉じているときは届かないため、そのときは次に開いたときにダッシュボードで確認できます。';
+      note.textContent = 'マナビヨリを開いている間（別のタブやバックグラウンドを含む）に、1日1回お知らせします。アプリを完全に閉じているときは届かないため、そのときは次に開いたときにダッシュボードで確認できます。';
     }
   }
 
@@ -146,7 +146,7 @@
     });
     $('#remind-test').addEventListener('click', async () => {
       const items = collect();
-      const ok = await SH.showNotification('StudyHub：テスト通知', {
+      const ok = await SH.showNotification('マナビヨリ：テスト通知', {
         body: items.length ? summary(items) : '期限が近いものはありません。この形でお知らせが届きます。',
         tag: 'studyhub-remind-test', url: '#dashboard',
       });

@@ -1,5 +1,5 @@
 /* =========================================================
-   StudyHub — timer.js
+   マナビヨリ — timer.js
    STEP 3: ポモドーロタイマー
    - 終了予定時刻（endAt）基準で計測：バックグラウンドやスリープでもズレない
    - タイマー状態を LocalStorage に保存：再読み込み後も継続
@@ -239,7 +239,7 @@
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     toast(msg);
     if (s.notify && document.hidden) {
-      SH.showNotification('StudyHub', { body: msg, tag: NOTICE_TAG, renotify: true, url: '#timer' });
+      SH.showNotification('マナビヨリ', { body: msg, tag: NOTICE_TAG, renotify: true, url: '#timer' });
     }
   }
 
@@ -259,7 +259,7 @@
     const body = state.status === 'running'
       ? `${label}中${subject}・${clock(state.endAt)} に終了（残り約${Math.max(1, Math.ceil(remaining() / 60000))}分）`
       : `${label}を一時停止中・残り ${fmt(remaining())}`;
-    SH.showNotification(`StudyHub ${label}`, { body, tag: NOTICE_TAG, silent: true, url: '#timer' });
+    SH.showNotification(`マナビヨリ ${label}`, { body, tag: NOTICE_TAG, silent: true, url: '#timer' });
   }
 
   /* ---------------------------------------------------------
@@ -302,7 +302,7 @@
     const win = await window.documentPictureInPicture.requestWindow({ width: 260, height: 220 });
     pip.win = win;
     const dark = document.documentElement.dataset.theme === 'dark';
-    win.document.title = 'StudyHub タイマー';
+    win.document.title = 'マナビヨリタイマー';
     win.document.head.innerHTML = `<meta charset="utf-8"><style>
       *{box-sizing:border-box;margin:0}
       body{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
@@ -376,7 +376,7 @@
     // 小窓の再生/一時停止ボタンでタイマーも操作できるように
     if ('mediaSession' in navigator) {
       try {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: 'StudyHub タイマー' });
+        navigator.mediaSession.metadata = new MediaMetadata({ title: 'マナビヨリタイマー' });
         navigator.mediaSession.setActionHandler('play', () => { start(); video.play(); });
         navigator.mediaSession.setActionHandler('pause', () => { pause(); video.play(); });
       } catch (_) { /* 非対応 */ }
@@ -430,7 +430,7 @@
     $('#timer-pill-text').textContent = `${MODES[state.mode].label} ${text}`;
 
     document.title = state.status === 'running'
-      ? `${text} ${MODES[state.mode].label} | StudyHub`
+      ? `${text} ${MODES[state.mode].label} | マナビヨリ`
       : SH.pageTitle();
   }
 

@@ -1,5 +1,5 @@
 /* =========================================================
-   StudyHub — backup.js
+   マナビヨリ — backup.js
    STEP 8: データ保存・復元
    - バックアップ（JSON）の保存と復元（統合／置き換え）
    - 読み込むファイルは信頼せず、項目ごとに型・長さを検証して再構築
@@ -49,10 +49,10 @@
   }
 
   function sanitize(raw) {
-    // StudyHub のバックアップ形式 or データ本体のどちらでも受け付ける
-    const body = isObj(raw) && raw.app === 'StudyHub' && isObj(raw.data) ? raw.data : raw;
+    // マナビヨリ（旧StudyHub）のバックアップ形式 or データ本体のどちらでも受け付ける
+    const body = isObj(raw) && ['Manabiyori', 'StudyHub'].includes(raw.app) && isObj(raw.data) ? raw.data : raw;
     if (!isObj(body) || !['sessions', 'tasks', 'plans', 'tests', 'subjects'].some((k) => Array.isArray(body[k]))) {
-      throw new Error('StudyHub のバックアップファイルではありません');
+      throw new Error('マナビヨリ（旧StudyHub）のバックアップファイルではありません');
     }
     const dropped = {};
 
@@ -234,8 +234,8 @@
   function exportJSON() {
     const now = Date.now();
     Store.update((d) => { d.settings.lastBackupAt = now; });
-    const payload = { app: 'StudyHub', format: FORMAT, exportedAt: now, data: Store.data };
-    download(`studyhub-backup-${dateKey()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+    const payload = { app: 'Manabiyori', format: FORMAT, exportedAt: now, data: Store.data };
+    download(`manabiyori-backup-${dateKey()}.json`, JSON.stringify(payload, null, 2), 'application/json');
     requestPersist();
     toast('バックアップを保存しました。ファイルは安全な場所に保管してください');
   }
@@ -260,7 +260,7 @@
     if (!rows.length) { toast('勉強記録がまだありません'); return; }
     const csv = [['日付', '教科', '勉強時間（分）', '記録方法', '終了時刻'], ...rows]
       .map((r) => r.map(csvCell).join(',')).join('\r\n');
-    download(`studyhub-records-${dateKey()}.csv`, `﻿${csv}`, 'text/csv;charset=utf-8');
+    download(`manabiyori-records-${dateKey()}.csv`, `﻿${csv}`, 'text/csv;charset=utf-8');
     toast(`${rows.length}件の記録をCSVで保存しました`);
   }
 
