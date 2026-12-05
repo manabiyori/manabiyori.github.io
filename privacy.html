@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="StudyHubのプライバシーポリシー。学習データは端末内にのみ保存され、運営者が受け取ることはありません。">
+  <meta name="theme-color" content="#0b0f1a">
+  <title>プライバシーポリシー | StudyHub</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css?v=17">
+  <script>
+    (function () {
+      try {
+        var d = JSON.parse(localStorage.getItem('studyhub:v1') || '{}');
+        var t = (d.settings && d.settings.theme) || 'system';
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#0b0f1a' : '#f4f6fb';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="doc-page">
+  <header class="doc-header">
+    <a class="brand" href="./" aria-label="StudyHub トップへ">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">StudyHub</span>
+    </a>
+    <a class="btn btn-primary btn-sm" href="./#dashboard">アプリを開く</a>
+  </header>
+  <main class="doc">
+    <h1>プライバシーポリシー</h1>
+    <p class="doc-meta">制定日：2026年12月5日</p>
+    <p>StudyHub運営者（以下「運営者」）は、勉強管理Webサービス「StudyHub」（以下「本サービス」）における利用者の情報の取り扱いについて、以下のとおり定めます。</p>
+
+    <h2>1. 学習データの保存場所</h2>
+    <p>本サービスに入力されたデータ（勉強時間の記録、ToDo、学習計画、テスト、教科、設定など）は、利用者の端末のブラウザ内（LocalStorage）にのみ保存されます。</p>
+    <ul>
+      <li>学習データが運営者のサーバーへ送信されることはありません。運営者は利用者の学習データを閲覧・取得できません。</li>
+      <li>会員登録はなく、氏名・メールアドレスなどの入力は不要です。</li>
+      <li>ブラウザのデータ消去、端末の故障・紛失、プライベートブラウズの終了などによりデータが失われることがあります。設定画面の「バックアップを保存」で定期的に保存してください。</li>
+      <li>バックアップファイル（JSON・CSV）は利用者の端末に保存されます。管理は利用者ご自身で行ってください。</li>
+    </ul>
+
+    <h2>2. オフライン機能</h2>
+    <p>本サービスは、電波がない場所でも起動できるよう、画面を表示するためのファイル（HTML・CSS・JavaScript・画像）をブラウザに保存します（Service Worker）。この仕組みは学習データを扱いません。</p>
+
+    <h2>3. 通知</h2>
+    <p>タイマー終了の通知は、利用者が許可した場合にのみ、端末上で表示されます。通知のために情報を外部へ送信することはありません。</p>
+
+    <h2>4. 広告の配信について</h2>
+    <p>本サービスでは、第三者配信の広告サービス（Google AdSense）を利用することがあります。</p>
+    <ul>
+      <li>Googleなどの第三者配信事業者は、Cookieを使用して、利用者が本サービスや他のウェブサイトに過去にアクセスした際の情報に基づいて広告を配信します。</li>
+      <li>Googleは広告Cookieを使用することにより、利用者が本サービスや他のサイトにアクセスした際の情報に基づいて、適切な広告を表示できます。</li>
+      <li>利用者は、<a href="https://adssettings.google.com/" target="_blank" rel="noopener">Googleの広告設定</a>でパーソナライズ広告を無効にできます。また、<a href="https://www.aboutads.info/" target="_blank" rel="noopener">www.aboutads.info</a> にアクセスすると、第三者配信事業者のCookieを無効にできます。</li>
+      <li>詳しくは<a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener">Googleの広告に関するポリシー</a>をご覧ください。</li>
+    </ul>
+    <p>広告の配信にあたっても、本サービスに入力された学習データが広告事業者へ提供されることはありません。</p>
+
+    <h2>5. アクセス解析について</h2>
+    <p>本サービスでは、サービス改善のためにアクセス解析ツール（Google アナリティクス等）を利用することがあります。これらのツールはCookie等を使用して、個人を特定しない形でアクセス状況（閲覧ページ、利用端末の種類など）を収集します。収集の仕組みや無効にする方法は、<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleのポリシー</a>をご覧ください。</p>
+
+    <h2>6. 未成年の利用者の方へ</h2>
+    <p>本サービスは個人情報の入力を必要としませんが、未成年の方は保護者の方と一緒にこのポリシーをお読みのうえ、ご利用ください。</p>
+
+    <h2>7. 免責事項</h2>
+    <p>本サービスからリンクする外部サイトで提供される情報・サービスについて、運営者は責任を負いません。</p>
+
+    <h2>8. 改定</h2>
+    <p>運営者は、必要に応じて本ポリシーを改定することがあります。改定後の内容は、本ページに掲載した時点から効力を生じます。</p>
+
+    <h2>9. お問い合わせ</h2>
+    <p>本ポリシーに関するお問い合わせ窓口は、現在準備中です（近日設置予定）。</p>
+  </main>
+  <footer class="footer doc-footer">
+    <span>© StudyHub</span>
+    <nav class="footer-links" aria-label="サイト情報">
+      <a href="./">ホーム</a>
+      <a href="privacy.html">プライバシーポリシー</a>
+      <a href="terms.html">利用規約</a>
+    </nav>
+  </footer>
+</body>
+</html>

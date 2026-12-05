@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="StudyHub — 勉強を、もっとシンプルに。タイマー・ToDo・学習計画・テスト管理・分析をひとつに。">
+  <meta name="theme-color" content="#0b0f1a">
+  <!-- SEO / SNSシェア -->
+  <link rel="canonical" href="https://study-hub777.github.io/">
+  <meta property="og:url" content="https://study-hub777.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StudyHub">
+  <meta property="og:title" content="StudyHub — 勉強を、もっとシンプルに。">
+  <meta property="og:description" content="ポモドーロタイマー・ToDo・学習計画・テスト管理・学習分析をひとつに。無料・登録不要の勉強管理アプリ。">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://study-hub777.github.io/icons/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"StudyHub","alternateName":"StudyHub — 勉強を、もっとシンプルに。","description":"ポモドーロタイマー・ToDo・学習計画・テスト管理・学習分析をひとつに。無料・登録不要の勉強管理アプリ。","applicationCategory":"EducationalApplication","operatingSystem":"Any (Web browser)","inLanguage":"ja","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+  </script>
+  <title>StudyHub — 勉強を、もっとシンプルに。</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f7cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M21 11h-10v10h10' fill='none' stroke='white' stroke-width='2.6'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="StudyHub">
+  <link rel="stylesheet" href="css/style.css?v=17">
+  <script>
+    // チラつき防止：描画前にテーマを適用
+    (function () {
+      try {
+        var d = JSON.parse(localStorage.getItem('studyhub:v1') || '{}');
+        var t = (d.settings && d.settings.theme) || 'system';
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- アイコン（SVGスプライト：全画面で統一して使用） -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.8 0-3.4-2.3-5.6-3.6-7.2-.4 2-1.4 3-2.4 3.5C13.6 8 12.5 4.6 9.5 2c.3 3.4-1.6 5.4-3 7.3C5.5 10.7 5 12.4 5 14.6 5 19 8 22 12 22z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 16V5M8 7h7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM19 5v14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 19h14"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/></symbol>
+  </svg>
+
+  <div class="app">
+    <!-- サイドバー（PC） / ボトムナビ（スマホ） -->
+    <nav class="nav" aria-label="メインナビゲーション">
+      <a class="brand" href="#dashboard" aria-label="StudyHub ホーム">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">StudyHub</span>
+      </a>
+      <ul class="nav-list">
+        <li><a class="nav-item" href="#dashboard" data-route="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>ホーム</span></a></li>
+        <li><a class="nav-item" href="#timer" data-route="timer"><svg class="icon"><use href="#i-timer"/></svg><span>タイマー</span></a></li>
+        <li><a class="nav-item" href="#todo" data-route="todo"><svg class="icon"><use href="#i-check"/></svg><span>ToDo</span></a></li>
+        <li><a class="nav-item" href="#plan" data-route="plan"><svg class="icon"><use href="#i-calendar"/></svg><span>計画</span></a></li>
+        <li><a class="nav-item" href="#tests" data-route="tests"><svg class="icon"><use href="#i-flag"/></svg><span>テスト</span></a></li>
+        <li><a class="nav-item" href="#analytics" data-route="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>分析</span></a></li>
+        <li class="nav-settings"><a class="nav-item" href="#settings" data-route="settings"><svg class="icon"><use href="#i-gear"/></svg><span>設定</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="today-label"></p>
+          <h1 class="page-title" id="page-title">ダッシュボード</h1>
+        </div>
+        <a class="timer-pill" id="timer-pill" href="#timer" hidden aria-label="実行中のタイマーを開く">
+          <span class="pill-dot"></span><span id="timer-pill-text">25:00</span>
+        </a>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="テーマを切り替え">
+          <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+          <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+        </button>
+      </header>
+
+      <main id="view">
+        <!-- ===== ダッシュボード ===== -->
+        <section class="page" data-page="dashboard" aria-labelledby="page-title">
+          <div class="hero card">
+            <div>
+              <p class="hero-greet" id="greet">こんにちは</p>
+              <p class="hero-sub">勉強を、もっとシンプルに。</p>
+            </div>
+            <a class="btn btn-primary" href="#timer"><svg class="icon"><use href="#i-timer"/></svg>集中をはじめる</a>
+          </div>
+
+          <!-- 初回ガイド（データがなく、閉じていない場合のみ表示） -->
+          <div class="card welcome" id="welcome" hidden>
+            <button class="icon-btn sm welcome-close" id="welcome-close" type="button" aria-label="ガイドを閉じる"><svg class="icon"><use href="#i-x"/></svg></button>
+            <h2 class="card-title">StudyHub へようこそ</h2>
+            <ol class="steps">
+              <li><span class="step-num">1</span><div><strong>教科を確認</strong><small>設定から自分の教科に変更できます</small></div></li>
+              <li><span class="step-num">2</span><div><strong>目標を決める</strong><small>「今日の目標」の ✏️ から1日の目標時間を設定</small></div></li>
+              <li><span class="step-num">3</span><div><strong>タイマーで集中</strong><small>勉強時間が自動で記録・分析されます</small></div></li>
+            </ol>
+            <p class="welcome-note">登録不要・無料。データはこの端末の中だけに保存されます。</p>
+          </div>
+
+          <!-- バックアップのお知らせ（しばらく保存していない場合） -->
+          <div class="card notice" id="backup-notice" hidden>
+            <svg class="icon"><use href="#i-shield"/></svg>
+            <span class="grow" id="backup-notice-text">データのバックアップをおすすめします</span>
+            <a class="btn btn-sm" href="#settings">バックアップ</a>
+            <button class="icon-btn sm" id="backup-notice-close" type="button" aria-label="今は閉じる"><svg class="icon"><use href="#i-x"/></svg></button>
+          </div>
+
+          <div class="stats">
+            <article class="card stat">
+              <header class="stat-head"><svg class="icon"><use href="#i-timer"/></svg>今日の勉強時間</header>
+              <p class="stat-value" id="stat-today">0<small>分</small></p>
+              <p class="stat-note" id="stat-today-note">タイマーで自動記録されます</p>
+            </article>
+
+            <article class="card stat">
+              <header class="stat-head">
+                <svg class="icon"><use href="#i-spark"/></svg>今日の目標
+                <button class="icon-btn sm" id="goal-edit" type="button" aria-label="目標を編集"><svg class="icon"><use href="#i-edit"/></svg></button>
+              </header>
+              <div class="ring-wrap">
+                <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                  <circle class="ring-fg" id="goal-ring" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="ring-label"><span id="goal-pct">0%</span><small id="goal-text">/ 120分</small></div>
+              </div>
+            </article>
+
+            <article class="card stat">
+              <header class="stat-head"><svg class="icon"><use href="#i-check"/></svg>タスクの進捗</header>
+              <p class="stat-value" id="stat-tasks">0<small>/ 0</small></p>
+              <div class="bar"><span id="task-bar"></span></div>
+              <p class="stat-note" id="stat-tasks-note">タスクはまだありません</p>
+            </article>
+
+            <article class="card stat">
+              <header class="stat-head"><svg class="icon"><use href="#i-flag"/></svg>次のテストまで</header>
+              <p class="stat-value" id="stat-test">—</p>
+              <p class="stat-note" id="stat-test-note">テストを登録すると表示されます</p>
+            </article>
+          </div>
+
+          <div class="dash-row">
+            <article class="card week-card">
+              <header class="card-head">
+                <h2 class="card-title">今週の勉強時間</h2>
+                <span class="chip-muted" id="week-total">合計 0分</span>
+              </header>
+              <div class="week-chart" id="week-chart" role="img" aria-label="直近7日間の勉強時間"></div>
+            </article>
+
+            <article class="card streak-card">
+              <header class="stat-head"><svg class="icon"><use href="#i-fire"/></svg>連続学習</header>
+              <p class="stat-value" id="streak">0<small>日</small></p>
+              <div class="streak-dots" id="streak-dots" aria-hidden="true"></div>
+              <p class="stat-note" id="streak-note">今日勉強すると記録がスタート</p>
+            </article>
+
+            <article class="card today-plan">
+              <header class="card-head">
+                <h2 class="card-title">今日の予定</h2>
+                <a class="link" href="#plan">すべて見る</a>
+              </header>
+              <ul class="list" id="today-plans"></ul>
+            </article>
+          </div>
+
+          <h2 class="section-title">機能</h2>
+          <div class="quick">
+            <a class="card quick-item" href="#timer"><svg class="icon"><use href="#i-timer"/></svg><span><strong>ポモドーロ</strong><small>集中と休憩を繰り返す</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
+            <a class="card quick-item" href="#todo"><svg class="icon"><use href="#i-check"/></svg><span><strong>ToDoリスト</strong><small>教科別・優先度つき</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
+            <a class="card quick-item" href="#plan"><svg class="icon"><use href="#i-calendar"/></svg><span><strong>学習計画</strong><small>日付ごとの予定</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
+            <a class="card quick-item" href="#tests"><svg class="icon"><use href="#i-flag"/></svg><span><strong>テスト管理</strong><small>残り日数を自動計算</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
+            <a class="card quick-item" href="#analytics"><svg class="icon"><use href="#i-chart"/></svg><span><strong>学習分析</strong><small>日別・教科別のグラフ</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
+            <a class="card quick-item" href="#settings"><svg class="icon"><use href="#i-gear"/></svg><span><strong>設定・データ</strong><small>テーマ・バックアップ</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
+          </div>
+        </section>
+
+        <!-- ===== ポモドーロタイマー ===== -->
+        <section class="page" data-page="timer" hidden>
+          <div class="timer-layout">
+            <div class="card timer-card" id="timer-card" data-mode="focus">
+              <div class="segmented mode-tabs" role="tablist" aria-label="タイマーの種類">
+                <button type="button" role="tab" data-mode="focus">集中</button>
+                <button type="button" role="tab" data-mode="short">休憩</button>
+                <button type="button" role="tab" data-mode="long">長い休憩</button>
+              </div>
+
+              <div class="timer-ring-wrap">
+                <svg class="timer-ring" viewBox="0 0 240 240" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="grad-focus" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+                    <linearGradient id="grad-break" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#84cc16"/></linearGradient>
+                  </defs>
+                  <circle class="ring-bg" cx="120" cy="120" r="108"/>
+                  <circle class="timer-fg" id="timer-ring" cx="120" cy="120" r="108"/>
+                </svg>
+                <div class="timer-center">
+                  <span class="timer-mode" id="timer-mode-label">集中</span>
+                  <span class="timer-time" id="timer-time" role="timer" aria-live="off">25:00</span>
+                  <span class="timer-cycle" id="timer-cycle">1 / 4 セット</span>
+                </div>
+              </div>
+
+              <label class="field timer-subject">
+                <span>勉強する教科</span>
+                <select class="select" id="timer-subject"></select>
+              </label>
+
+              <div class="timer-controls">
+                <button class="icon-btn lg" id="timer-reset" type="button" aria-label="リセット" title="リセット"><svg class="icon"><use href="#i-reset"/></svg></button>
+                <button class="btn btn-primary btn-xl" id="timer-toggle" type="button">
+                  <svg class="icon icon-play"><use href="#i-play"/></svg>
+                  <svg class="icon icon-pause"><use href="#i-pause"/></svg>
+                  <span id="timer-toggle-label">開始</span>
+                </button>
+                <button class="icon-btn lg" id="timer-skip" type="button" aria-label="次へスキップ" title="次へスキップ"><svg class="icon"><use href="#i-skip"/></svg></button>
+              </div>
+              <p class="timer-hint">スペースキーで開始／一時停止</p>
+            </div>
+
+            <div class="timer-side">
+              <article class="card">
+                <header class="card-head">
+                  <h2 class="card-title">今日の記録</h2>
+                  <span class="chip-muted" id="log-total">0分</span>
+                </header>
+                <ul class="list" id="session-log"></ul>
+                <details class="manual">
+                  <summary><svg class="icon"><use href="#i-plus"/></svg>手動で記録を追加</summary>
+                  <form class="manual-form" id="manual-form" autocomplete="off">
+                    <select class="select" id="manual-subject" aria-label="教科"></select>
+                    <input class="input" id="manual-min" type="number" min="1" max="600" step="1" placeholder="分" required inputmode="numeric" aria-label="勉強時間（分）">
+                    <input class="input" id="manual-date" type="date" required aria-label="日付">
+                    <button class="btn btn-primary" type="submit">追加</button>
+                  </form>
+                </details>
+              </article>
+
+              <article class="card">
+                <h2 class="card-title">タイマー設定</h2>
+                <form class="timer-settings" id="timer-settings" autocomplete="off">
+                  <label class="field"><span>集中（分）</span><input class="input" type="number" data-setting="focusMin" min="1" max="180" inputmode="numeric"></label>
+                  <label class="field"><span>休憩（分）</span><input class="input" type="number" data-setting="breakMin" min="1" max="60" inputmode="numeric"></label>
+                  <label class="field"><span>長い休憩（分）</span><input class="input" type="number" data-setting="longBreakMin" min="1" max="90" inputmode="numeric"></label>
+                  <label class="field"><span>長い休憩の間隔（回）</span><input class="input" type="number" data-setting="longEvery" min="2" max="10" inputmode="numeric"></label>
+                </form>
+                <div class="switches">
+                  <label class="switch-row"><span>次のタイマーを自動で開始</span><input class="switch" type="checkbox" data-toggle="autoStart"></label>
+                  <label class="switch-row"><span>終了時にサウンドを鳴らす</span><input class="switch" type="checkbox" data-toggle="sound"></label>
+                  <label class="switch-row"><span>デスクトップ通知<small>別のタブを見ていても終了をお知らせ</small></span><input class="switch" type="checkbox" data-toggle="notify"></label>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== ToDoリスト ===== -->
+        <section class="page" data-page="todo" hidden>
+          <form class="card todo-add" id="todo-form" autocomplete="off">
+            <input class="input todo-title" id="todo-title" type="text" maxlength="100" placeholder="新しいタスクを入力（例：英単語 Unit 6）" required aria-label="タスク名">
+            <div class="todo-add-row">
+              <select class="select" id="todo-subject" aria-label="教科"></select>
+              <select class="select" id="todo-priority" aria-label="優先度">
+                <option value="high">優先度：高</option>
+                <option value="mid" selected>優先度：中</option>
+                <option value="low">優先度：低</option>
+              </select>
+              <input class="input" id="todo-due" type="date" aria-label="期限（任意）" title="期限（任意）">
+              <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-plus"/></svg>追加</button>
+            </div>
+          </form>
+
+          <div class="card todo-panel">
+            <div class="todo-toolbar">
+              <div class="segmented" role="tablist" aria-label="表示するタスク">
+                <button type="button" role="tab" data-status="active">未完了 <span class="count" id="count-active">0</span></button>
+                <button type="button" role="tab" data-status="done">完了 <span class="count" id="count-done">0</span></button>
+                <button type="button" role="tab" data-status="all">すべて</button>
+              </div>
+              <select class="select select-sm" id="todo-sort" aria-label="並び順">
+                <option value="priority">優先度順</option>
+                <option value="due">期限順</option>
+                <option value="new">新しい順</option>
+              </select>
+            </div>
+            <div class="filter-chips" id="todo-subject-filter" role="group" aria-label="教科で絞り込み"></div>
+            <div class="bar todo-progress"><span id="todo-bar"></span></div>
+            <ul class="list todo-list" id="todo-list"></ul>
+            <div class="todo-footer">
+              <span class="chip-muted" id="todo-summary"></span>
+              <button class="btn btn-ghost btn-sm" id="todo-clear-done" type="button"><svg class="icon"><use href="#i-trash"/></svg>完了済みを削除</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== 学習計画 ===== -->
+        <section class="page" data-page="plan" hidden>
+          <div class="plan-layout">
+            <div class="card cal-card">
+              <header class="cal-head">
+                <button class="icon-btn" id="cal-prev" type="button" aria-label="前の月"><svg class="icon flip"><use href="#i-arrow"/></svg></button>
+                <h2 class="cal-title" id="cal-title" aria-live="polite">2026年12月</h2>
+                <button class="icon-btn" id="cal-next" type="button" aria-label="次の月"><svg class="icon"><use href="#i-arrow"/></svg></button>
+                <button class="btn btn-sm" id="cal-today" type="button">今日</button>
+              </header>
+              <div class="cal-week" aria-hidden="true">
+                <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+              </div>
+              <div class="cal-grid" id="cal-grid" role="grid" aria-label="学習予定カレンダー"></div>
+              <p class="cal-legend"><span class="legend-dot"></span>予定あり（色＝教科）<span class="legend-done"></span>すべて完了</p>
+            </div>
+
+            <div class="plan-side">
+              <article class="card day-card">
+                <header class="card-head">
+                  <h2 class="card-title" id="day-title">今日の予定</h2>
+                  <span class="chip-muted" id="day-progress"></span>
+                </header>
+                <div class="day-stats" id="day-stats"></div>
+                <div class="carry" id="carry" hidden>
+                  <span id="carry-text"></span>
+                  <button class="btn btn-sm" id="carry-btn" type="button">今日に移動</button>
+                </div>
+                <ul class="list" id="day-plans"></ul>
+                <form class="plan-form" id="plan-form" autocomplete="off">
+                  <input class="input" id="plan-title" type="text" maxlength="100" placeholder="予定を追加（例：数学 問題集 p.40-45）" required aria-label="予定の内容">
+                  <div class="plan-form-row">
+                    <select class="select" id="plan-subject" aria-label="教科"></select>
+                    <input class="input" id="plan-min" type="number" min="1" max="600" step="1" placeholder="目安(分)" inputmode="numeric" aria-label="目安時間（分・任意）">
+                    <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-plus"/></svg>追加</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="card">
+                <header class="card-head">
+                  <h2 class="card-title">教科別の進捗</h2>
+                  <span class="chip-muted" id="week-range"></span>
+                </header>
+                <ul class="subject-progress" id="plan-subjects"></ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== テスト管理 ===== -->
+        <section class="page" data-page="tests" hidden>
+          <div class="tests-layout">
+            <div class="tests-main">
+              <details class="card test-add" id="test-add">
+                <summary><svg class="icon"><use href="#i-plus"/></svg>テストを登録</summary>
+                <form id="test-form" class="form-stack test-form" autocomplete="off">
+                  <div class="form-grid">
+                    <label class="field"><span>テスト名</span><input class="input" id="test-name" type="text" maxlength="40" placeholder="例：2学期 期末テスト" required></label>
+                    <label class="field"><span>日付</span><input class="input" id="test-date" type="date" required></label>
+                  </div>
+                  <div class="field"><span>教科（複数選択可）</span><div class="pick-chips" id="test-subjects" role="group" aria-label="テストの教科"></div></div>
+                  <label class="field"><span>メモ（範囲など・任意）</span><input class="input" id="test-memo" type="text" maxlength="200" placeholder="例：数学 p.20〜58、英語 Unit 4〜6"></label>
+                  <div class="modal-actions"><button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-plus"/></svg>登録する</button></div>
+                </form>
+              </details>
+
+              <div class="test-list" id="test-list"></div>
+
+              <details class="past-tests" id="past-wrap" hidden>
+                <summary>終了したテスト <span class="count" id="past-count">0</span></summary>
+                <div class="test-list" id="past-list"></div>
+              </details>
+            </div>
+
+            <aside class="card test-detail" id="test-detail" hidden aria-live="polite">
+              <header class="detail-head">
+                <div>
+                  <p class="eyebrow" id="td-date"></p>
+                  <h2 class="detail-title" id="td-name"></h2>
+                </div>
+                <div class="detail-actions">
+                  <button class="icon-btn sm" type="button" id="td-edit" aria-label="テストを編集"><svg class="icon"><use href="#i-edit"/></svg></button>
+                  <button class="icon-btn sm danger" type="button" id="td-delete" aria-label="テストを削除"><svg class="icon"><use href="#i-trash"/></svg></button>
+                </div>
+              </header>
+              <p class="td-memo" id="td-memo"></p>
+
+              <div class="td-progress">
+                <div class="td-progress-head"><span>学習計画の進捗</span><strong id="td-pct">0%</strong></div>
+                <div class="bar"><span id="td-bar"></span></div>
+              </div>
+              <ul class="td-subjects" id="td-subjects"></ul>
+
+              <h3 class="td-section">テスト別の学習計画</h3>
+              <div id="td-plans"></div>
+
+              <form class="plan-form td-form" id="td-form" autocomplete="off">
+                <input class="input" id="td-title" type="text" maxlength="100" placeholder="予定を追加（例：数学 ワーク p.20-30）" required aria-label="予定の内容">
+                <div class="td-form-row">
+                  <input class="input" id="td-plan-date" type="date" required aria-label="日付">
+                  <select class="select" id="td-subject" aria-label="教科"></select>
+                  <input class="input" id="td-min" type="number" min="1" max="600" step="1" placeholder="目安(分)" inputmode="numeric" aria-label="目安時間（分・任意）">
+                  <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-plus"/></svg>追加</button>
+                </div>
+              </form>
+            </aside>
+          </div>
+        </section>
+        <!-- ===== 学習分析 ===== -->
+        <section class="page" data-page="analytics" hidden>
+          <!-- フィルター（グラフの上に1行） -->
+          <div class="an-filters">
+            <div class="segmented" role="tablist" aria-label="集計期間">
+              <button type="button" role="tab" data-range="week">週間</button>
+              <button type="button" role="tab" data-range="month">月間</button>
+            </div>
+            <div class="an-nav">
+              <button class="icon-btn" id="an-prev" type="button" aria-label="前の期間"><svg class="icon flip"><use href="#i-arrow"/></svg></button>
+              <span class="an-label" id="an-label" aria-live="polite"></span>
+              <button class="icon-btn" id="an-next" type="button" aria-label="次の期間"><svg class="icon"><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+
+          <!-- 要約（数字はグラフにしない） -->
+          <div class="an-kpis">
+            <article class="card kpi"><span class="kpi-label">合計</span><span class="kpi-value" id="kpi-total">0分</span><span class="kpi-sub" id="kpi-delta"></span></article>
+            <article class="card kpi"><span class="kpi-label">1日平均</span><span class="kpi-value" id="kpi-avg">0分</span><span class="kpi-sub" id="kpi-avg-sub"></span></article>
+            <article class="card kpi"><span class="kpi-label">勉強した日</span><span class="kpi-value" id="kpi-days">0日</span><span class="kpi-sub" id="kpi-days-sub"></span></article>
+            <article class="card kpi"><span class="kpi-label">いちばん勉強した日</span><span class="kpi-value" id="kpi-best">—</span><span class="kpi-sub" id="kpi-best-sub"></span></article>
+          </div>
+
+          <div class="an-grid">
+            <article class="card an-daily">
+              <header class="card-head">
+                <h2 class="card-title">日別の勉強時間</h2>
+                <span class="chip-muted">教科別に積み上げ</span>
+              </header>
+              <div class="legend" id="an-legend"></div>
+              <div class="chart-wrap" id="daily-chart-wrap">
+                <svg class="chart" id="daily-chart" role="img" aria-labelledby="daily-chart-desc"></svg>
+                <p class="sr-only" id="daily-chart-desc"></p>
+                <div class="chart-tip" id="daily-tip" hidden></div>
+              </div>
+            </article>
+
+            <article class="card an-subjects">
+              <header class="card-head">
+                <h2 class="card-title">教科別の勉強時間</h2>
+                <span class="chip-muted" id="an-subject-total"></span>
+              </header>
+              <ul class="hbars" id="subject-bars"></ul>
+            </article>
+          </div>
+
+          <details class="card an-table">
+            <summary>データを表で見る</summary>
+            <div class="table-scroll"><table class="data-table" id="an-table"></table></div>
+          </details>
+        </section>
+
+        <!-- ===== 設定 ===== -->
+        <section class="page" data-page="settings" hidden>
+          <div class="card settings">
+            <h2 class="card-title">表示</h2>
+            <div class="field-row">
+              <span>テーマ</span>
+              <div class="segmented" role="radiogroup" aria-label="テーマ">
+                <button type="button" role="radio" data-theme-opt="light">ライト</button>
+                <button type="button" role="radio" data-theme-opt="dark">ダーク</button>
+                <button type="button" role="radio" data-theme-opt="system">自動</button>
+              </div>
+            </div>
+          </div>
+          <div class="card settings">
+            <header class="card-head">
+              <h2 class="card-title">教科</h2>
+              <span class="chip-muted" id="subject-count"></span>
+            </header>
+            <ul class="list" id="subject-list"></ul>
+            <form class="inline-form" id="subject-form" autocomplete="off">
+              <input class="input" id="subject-name" type="text" maxlength="20" placeholder="教科を追加（例：物理）" required aria-label="追加する教科名">
+              <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-plus"/></svg>追加</button>
+            </form>
+          </div>
+          <div class="card settings" id="data-card">
+            <header class="card-head">
+              <h2 class="card-title">データとバックアップ</h2>
+              <span class="chip-muted" id="storage-usage"></span>
+            </header>
+            <p class="muted small-text">データはこの端末のブラウザにだけ自動保存され、外部には送信されません。ブラウザの履歴削除や機種変更で消えることがあるため、定期的にバックアップしてください。</p>
+
+            <div class="backup-status" id="backup-status"></div>
+
+            <div class="data-actions">
+              <div class="data-action">
+                <div><strong>バックアップを保存</strong><small>すべてのデータを1つのファイル（JSON）に保存します</small></div>
+                <button class="btn btn-primary" id="export-json" type="button"><svg class="icon"><use href="#i-download"/></svg>保存</button>
+              </div>
+              <div class="data-action">
+                <div><strong>バックアップから復元</strong><small>保存したファイルを読み込みます（内容を確認してから反映）</small></div>
+                <label class="btn" for="import-file"><svg class="icon"><use href="#i-upload"/></svg>読み込む</label>
+                <input class="sr-only" id="import-file" type="file" accept=".json,application/json">
+              </div>
+              <div class="data-action">
+                <div><strong>勉強記録をCSVで保存</strong><small>Excel やスプレッドシートで開けます</small></div>
+                <button class="btn" id="export-csv" type="button"><svg class="icon"><use href="#i-download"/></svg>CSV</button>
+              </div>
+              <div class="data-action" id="restore-row" hidden>
+                <div><strong>直前の状態に戻す</strong><small id="restore-text"></small></div>
+                <button class="btn" id="restore-snapshot" type="button"><svg class="icon"><use href="#i-reset"/></svg>戻す</button>
+              </div>
+              <div class="data-action danger-zone">
+                <div><strong>すべてのデータを削除</strong><small>記録・タスク・予定・テスト・設定を初期状態に戻します</small></div>
+                <button class="btn btn-danger-outline" id="delete-all" type="button"><svg class="icon"><use href="#i-trash"/></svg>削除</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>© StudyHub ・ データはこの端末にのみ保存されます</span>
+        <nav class="footer-links" aria-label="サイト情報">
+          <a href="privacy.html">プライバシーポリシー</a>
+          <a href="terms.html">利用規約</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 目標設定ダイアログ -->
+  <dialog class="modal" id="goal-dialog">
+    <form method="dialog" id="goal-form">
+      <h2 class="card-title">今日の目標</h2>
+      <label class="field">
+        <span>1日の目標勉強時間（分）</span>
+        <input type="number" id="goal-input" min="10" max="1440" step="1" required inputmode="numeric">
+      </label>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" formnovalidate>キャンセル</button>
+        <button class="btn btn-primary" value="ok">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 途中終了時の記録確認ダイアログ -->
+  <dialog class="modal" id="partial-dialog">
+    <form method="dialog">
+      <h2 class="card-title">途中までの記録</h2>
+      <p class="muted" id="partial-text">集中した時間を記録しますか？</p>
+      <div class="modal-actions wrap">
+        <button class="btn btn-ghost" value="cancel">戻る</button>
+        <button class="btn" value="discard">記録しない</button>
+        <button class="btn btn-primary" value="save">記録する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- タスク編集ダイアログ -->
+  <dialog class="modal" id="task-dialog">
+    <form method="dialog" id="task-edit-form" autocomplete="off">
+      <h2 class="card-title">タスクを編集</h2>
+      <div class="form-stack">
+        <label class="field"><span>タスク名</span><input class="input" id="edit-title" type="text" maxlength="100" required></label>
+        <div class="form-grid">
+          <label class="field"><span>教科</span><select class="select" id="edit-subject"></select></label>
+          <label class="field"><span>優先度</span>
+            <select class="select" id="edit-priority">
+              <option value="high">高</option><option value="mid">中</option><option value="low">低</option>
+            </select>
+          </label>
+        </div>
+        <label class="field"><span>期限（任意）</span><input class="input" id="edit-due" type="date"></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" formnovalidate>キャンセル</button>
+        <button class="btn btn-primary" value="ok">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 予定編集ダイアログ -->
+  <dialog class="modal" id="plan-dialog">
+    <form method="dialog" autocomplete="off">
+      <h2 class="card-title">予定を編集</h2>
+      <div class="form-stack">
+        <label class="field"><span>内容</span><input class="input" id="pedit-title" type="text" maxlength="100" required></label>
+        <div class="form-grid">
+          <label class="field"><span>教科</span><select class="select" id="pedit-subject"></select></label>
+          <label class="field"><span>目安（分・任意）</span><input class="input" id="pedit-min" type="number" min="1" max="600" step="1" inputmode="numeric"></label>
+        </div>
+        <label class="field"><span>日付</span><input class="input" id="pedit-date" type="date" required></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" formnovalidate>キャンセル</button>
+        <button class="btn btn-primary" value="ok">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- インポート確認ダイアログ -->
+  <dialog class="modal" id="import-dialog">
+    <form method="dialog">
+      <h2 class="card-title">バックアップの内容</h2>
+      <p class="muted small-text" id="import-meta"></p>
+      <ul class="import-counts" id="import-counts"></ul>
+      <p class="import-warn" id="import-warn" hidden></p>
+      <fieldset class="import-mode">
+        <legend>読み込み方法</legend>
+        <label class="radio-row"><input type="radio" name="import-mode" value="merge" checked>
+          <span><strong>統合する</strong><small>今のデータを残し、バックアップにしかないデータを追加</small></span></label>
+        <label class="radio-row"><input type="radio" name="import-mode" value="replace">
+          <span><strong>置き換える</strong><small>今のデータをすべてバックアップの内容に入れ替え（機種変更向け）</small></span></label>
+      </fieldset>
+      <p class="muted small-text">読み込む前の状態は自動で保存され、あとから「直前の状態に戻す」で元に戻せます。</p>
+      <div class="modal-actions">
+        <button class="btn" value="cancel">キャンセル</button>
+        <button class="btn btn-primary" value="ok">読み込む</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- テスト編集ダイアログ -->
+  <dialog class="modal" id="test-dialog">
+    <form method="dialog" autocomplete="off">
+      <h2 class="card-title">テストを編集</h2>
+      <div class="form-stack">
+        <label class="field"><span>テスト名</span><input class="input" id="tedit-name" type="text" maxlength="40" required></label>
+        <label class="field"><span>日付</span><input class="input" id="tedit-date" type="date" required></label>
+        <div class="field"><span>教科</span><div class="pick-chips" id="tedit-subjects" role="group" aria-label="テストの教科"></div></div>
+        <label class="field"><span>メモ</span><input class="input" id="tedit-memo" type="text" maxlength="200"></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" formnovalidate>キャンセル</button>
+        <button class="btn btn-primary" value="ok">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js?v=17"></script>
+  <script src="js/timer.js?v=17"></script>
+  <script src="js/todo.js?v=17"></script>
+  <script src="js/plan.js?v=17"></script>
+  <script src="js/tests.js?v=17"></script>
+  <script src="js/analytics.js?v=17"></script>
+  <script src="js/backup.js?v=17"></script>
+  <script>
+    // オフライン対応（http/https で開いたときだけ。file:// では登録しない）
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+  </script>
+</body>
+</html>

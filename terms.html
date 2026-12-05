@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="StudyHubの利用規約。">
+  <meta name="theme-color" content="#0b0f1a">
+  <title>利用規約 | StudyHub</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css?v=17">
+  <script>
+    (function () {
+      try {
+        var d = JSON.parse(localStorage.getItem('studyhub:v1') || '{}');
+        var t = (d.settings && d.settings.theme) || 'system';
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#0b0f1a' : '#f4f6fb';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="doc-page">
+  <header class="doc-header">
+    <a class="brand" href="./" aria-label="StudyHub トップへ">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">StudyHub</span>
+    </a>
+    <a class="btn btn-primary btn-sm" href="./#dashboard">アプリを開く</a>
+  </header>
+  <main class="doc">
+    <h1>利用規約</h1>
+    <p class="doc-meta">制定日：2026年12月5日</p>
+    <p>この利用規約（以下「本規約」）は、StudyHub運営者（以下「運営者」）が提供する勉強管理Webサービス「StudyHub」（以下「本サービス」）の利用条件を定めるものです。本サービスを利用した時点で、本規約に同意したものとみなします。</p>
+
+    <h2>第1条（サービス内容）</h2>
+    <p>本サービスは、ポモドーロタイマー、ToDoリスト、学習計画、テスト管理、学習分析などの勉強管理機能を無料で提供します。会員登録は不要です。</p>
+
+    <h2>第2条（データの管理）</h2>
+    <ol>
+      <li>本サービスのデータは利用者の端末のブラウザ内にのみ保存され、運営者は保管しません。</li>
+      <li>データの保存・バックアップは利用者ご自身の責任で行ってください。</li>
+      <li>運営者は、ブラウザの設定・データ消去、端末の故障などにより失われたデータを復元できません。</li>
+    </ol>
+
+    <h2>第3条（禁止事項）</h2>
+    <p>利用者は、次の行為をしてはなりません。</p>
+    <ol>
+      <li>法令または公序良俗に違反する行為</li>
+      <li>本サービスのサーバーやネットワークに過度な負荷をかける行為、運営を妨害する行為</li>
+      <li>本サービスを不正に改変・複製し、本サービスであるかのように公開・配布する行為</li>
+      <li>他の利用者や第三者に不利益・損害を与える行為</li>
+      <li>その他、運営者が不適切と判断する行為</li>
+    </ol>
+
+    <h2>第4条（サービスの変更・停止）</h2>
+    <p>運営者は、利用者への事前の通知なく、本サービスの内容を変更し、または提供を一時停止・終了することがあります。</p>
+
+    <h2>第5条（広告・有料機能）</h2>
+    <p>本サービスには広告が表示されることがあります。また、将来、一部の機能やコンテンツを有料で提供することがあります。有料の提供を始める場合は、料金・支払方法などの条件を事前に表示します。</p>
+
+    <h2>第6条（免責事項）</h2>
+    <ol>
+      <li>運営者は、本サービスが利用者の特定の目的に適合すること、正確であること、不具合がないことを保証しません。</li>
+      <li>本サービスの利用によって利用者に生じた損害（データの消失を含む）について、運営者は故意または重大な過失がある場合を除き、責任を負いません。</li>
+      <li>タイマーの通知・音は、端末の設定やブラウザの状態（省電力モード、消音など）によって届かない場合があります。</li>
+    </ol>
+
+    <h2>第7条（知的財産権）</h2>
+    <p>本サービスのデザイン、プログラム、文章などに関する権利は運営者に帰属します。利用者が入力したデータの権利は利用者に帰属します。</p>
+
+    <h2>第8条（規約の変更）</h2>
+    <p>運営者は、必要に応じて本規約を変更できます。変更後の規約は、本ページに掲載した時点から効力を生じます。</p>
+
+    <h2>第9条（準拠法・管轄）</h2>
+    <p>本規約は日本法に準拠します。本サービスに関して紛争が生じた場合は、運営者の所在地を管轄する裁判所を専属的合意管轄とします。</p>
+
+    <h2>お問い合わせ</h2>
+    <p>お問い合わせ窓口は現在準備中です（近日設置予定）。</p>
+  </main>
+  <footer class="footer doc-footer">
+    <span>© StudyHub</span>
+    <nav class="footer-links" aria-label="サイト情報">
+      <a href="./">ホーム</a>
+      <a href="privacy.html">プライバシーポリシー</a>
+      <a href="terms.html">利用規約</a>
+    </nav>
+  </footer>
+</body>
+</html>
