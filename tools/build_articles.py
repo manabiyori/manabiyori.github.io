@@ -15,7 +15,7 @@ from articles_content import ARTICLES  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://study-hub777.github.io/"
-CSS_VER = "19"
+CSS_VER = "20"
 PUBLISHED = "2026-12-05"
 BY_SLUG = {a["slug"]: a for a in ARTICLES}
 TAG_ORDER = ["集中", "計画", "勉強法", "習慣", "教科別", "テスト"]
@@ -78,6 +78,7 @@ FOOT = """  <footer class="footer doc-footer">
       <a href="./">勉強のコツ</a>
       <a href="../privacy.html">プライバシーポリシー</a>
       <a href="../terms.html">利用規約</a>
+      <a href="../contact.html">お問い合わせ</a>
     </nav>
   </footer>
 </body>
@@ -164,7 +165,7 @@ def build_index():
 def build_sitemap():
     urls = [(SITE, "weekly", "1.0"), (SITE + "articles/", "weekly", "0.8")]
     urls += [(f'{SITE}articles/{a["slug"]}.html', "monthly", "0.7") for a in ARTICLES]
-    urls += [(SITE + "privacy.html", "yearly", "0.3"), (SITE + "terms.html", "yearly", "0.3")]
+    urls += [(SITE + "privacy.html", "yearly", "0.3"), (SITE + "terms.html", "yearly", "0.3"), (SITE + "contact.html", "yearly", "0.4")]
     body = "\n".join(f"  <url><loc>{u}</loc><changefreq>{c}</changefreq><priority>{p}</priority></url>" for u, c, p in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n'
 

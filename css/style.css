@@ -1108,3 +1108,4 @@ button, a, summary, label, .check, .switch, .cal-day { -webkit-tap-highlight-col
 }
 @media (pointer: coarse) { .tag-chips a { min-height: 40px; display: inline-flex; align-items: center; } }
 .article-section { scroll-margin-top: 16px; }
+.contact-btn { color: #fff !important; text-decoration: none; margin: 4px 0 8px; }

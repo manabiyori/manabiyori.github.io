@@ -30,6 +30,7 @@ StudyHub/
 ├── tools/          記事の本文（articles_content.py）と生成スクリプト
 ├── privacy.html    プライバシーポリシー
 ├── terms.html      利用規約
+├── contact.html    お問い合わせ（Googleフォームへのリンク）・よくある質問
 ├── 404.html        ページが見つからないときの画面
 ├── robots.txt      検索エンジン向け設定
 ├── sitemap.xml     サイトマップ（検索エンジン向け）
@@ -159,7 +160,7 @@ StudyHub/
 ### 公開URLと残りの作業
 - 公開URL：**https://study-hub777.github.io/**（リポジトリ名 `Study-Hub777.github.io`）
 - [x] `robots.txt`・`sitemap.xml`・`index.html`（canonical・og:url・og:image）に公開URLを設定済み
-- [ ] お問い合わせ窓口（Googleフォーム等）を作り、`privacy.html` と `terms.html` の「準備中」を置き換える（AdSense申込みの前に）
+- [x] お問い合わせ窓口（Googleフォーム）を作成し、contact.html・規約ページ・全ページのフッターからリンク
 - [ ] 公開後、スマホで開いて「ホーム画面に追加」できるか確認
 
 ### 公開後にやること（収益化に向けて）
