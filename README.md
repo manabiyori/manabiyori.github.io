@@ -26,7 +26,7 @@ StudyHub/
 ├── manifest.webmanifest  ホーム画面に追加するための設定（PWA）
 ├── sw.js           オフライン対応（Service Worker）
 ├── icons/          アプリアイコン（SVG・PNG）・SNSシェア画像（og-image.png）
-├── articles/       勉強のコツ（記事10本＋一覧）※ tools/build_articles.py で生成
+├── articles/       勉強のコツ（記事20本＋カテゴリ別一覧）※ tools/build_articles.py で生成
 ├── tools/          記事の本文（articles_content.py）と生成スクリプト
 ├── privacy.html    プライバシーポリシー
 ├── terms.html      利用規約
@@ -142,10 +142,10 @@ StudyHub/
 
 ## 勉強のコツ（記事）
 検索から利用者を増やし、広告審査（AdSense）にも必要な「読める内容」を用意するための記事ページです。
-- 記事：ポモドーロ／テスト計画／やる気／集中力／暗記／記録／ToDo／テストの振り返り／習慣／休憩（全10本）
+- 記事（全20本・6カテゴリ）：ポモドーロ／テスト計画／やる気／集中力／暗記／記録／ToDo／テストの振り返り／習慣／休憩／睡眠／朝と夜／英単語／数学／ノート／長期休みの計画／音楽／受験の始め方／スキマ時間／テスト前日・当日
 - 各記事の最後に、内容に合った StudyHub の機能へのボタンと「あわせて読みたい」を表示
 - ダッシュボードに「今日の勉強のコツ」（日替わり）、全ページのフッターに「勉強のコツ」へのリンク
-- 記事を追加・修正するとき：`tools/articles_content.py` を編集して `python tools/build_articles.py` を実行（記事ページと sitemap.xml が作り直されます）
+- 記事を追加・修正するとき：`tools/articles_content.py` を編集して `python tools/build_articles.py` を実行（記事ページ・sitemap.xml・ダッシュボードの日替わり一覧が作り直されます）
 
 ## 公開手順（無料）
 

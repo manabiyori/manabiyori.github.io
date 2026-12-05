@@ -15,9 +15,10 @@ from articles_content import ARTICLES  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://study-hub777.github.io/"
-CSS_VER = "18"
+CSS_VER = "19"
 PUBLISHED = "2026-12-05"
 BY_SLUG = {a["slug"]: a for a in ARTICLES}
+TAG_ORDER = ["集中", "計画", "勉強法", "習慣", "教科別", "テスト"]
 
 THEME_SCRIPT = """  <script>
     (function () {
@@ -141,14 +142,22 @@ def build_index():
     url = SITE + "articles/"
     title = "勉強のコツ｜集中・計画・暗記・習慣の方法をわかりやすく解説"
     desc = "ポモドーロ・テクニック、テスト勉強の計画、暗記のコツ、勉強習慣の続け方など、中高生にも役立つ勉強法をわかりやすくまとめました。"
-    cards = "".join(card(a) for a in ARTICLES)
+    tags = [t for t in TAG_ORDER if any(a["tag"] == t for a in ARTICLES)]
+    tags += sorted({a["tag"] for a in ARTICLES} - set(tags))
+    chips = "".join(f'<a href="#tag-{i}">{html.escape(t)}</a>' for i, t in enumerate(tags))
+    sections = ""
+    for i, t in enumerate(tags):
+        cards = "".join(card(a) for a in ARTICLES if a["tag"] == t)
+        sections += (f'    <section class="article-section" id="tag-{i}">\n'
+                     f'      <h2>{html.escape(t)}</h2>\n'
+                     f'      <div class="article-grid">\n{cards}      </div>\n'
+                     f'    </section>\n')
     return head(title, desc, url, "website") + f"""  <main class="doc article">
     <nav class="breadcrumb" aria-label="現在の位置"><a href="../">ホーム</a><span aria-hidden="true">›</span><span>勉強のコツ</span></nav>
     <h1>勉強のコツ</h1>
-    <p class="doc-meta">集中・計画・暗記・習慣づくりに役立つ方法をまとめました。読んだらすぐに StudyHub で試せます。</p>
-    <div class="article-grid">
-{cards}    </div>
-  </main>
+    <p class="doc-meta">集中・計画・勉強法・習慣づくりに役立つ方法を{len(ARTICLES)}本まとめました。読んだらすぐに StudyHub で試せます。</p>
+    <nav class="tag-chips" aria-label="カテゴリ">{chips}</nav>
+{sections}  </main>
 """ + FOOT
 
 
@@ -160,12 +169,28 @@ def build_sitemap():
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}\n</urlset>\n'
 
 
+def update_tips():
+    """js/app.js のダッシュボード「今日の勉強のコツ」の一覧を書き換える"""
+    import re
+    path = os.path.join(ROOT, "js", "app.js")
+    src = open(path, encoding="utf-8").read()
+    rows = ",\n".join("    " + json.dumps([a["slug"], a["short"], a["sub"]], ensure_ascii=False) for a in ARTICLES)
+    new = f"  const TIPS = [\n{rows},\n  ];\n"
+    src, n = re.subn(r"(// TIPS:BEGIN[^\n]*\n).*?(  // TIPS:END)", lambda m: m.group(1) + new + m.group(2), src, flags=re.S)
+    assert n == 1, "app.js に TIPS:BEGIN/END が見つかりません"
+    open(path, "w", encoding="utf-8", newline="\n").write(src)
+
+
 def write(path, text):
     with open(os.path.join(ROOT, path), "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
 
 if __name__ == "__main__":
+    assert len(BY_SLUG) == len(ARTICLES), "slug が重複しています"
+    for a in ARTICLES:
+        for key in ("slug", "sub", "title", "short", "desc", "tag", "min", "body", "cta", "related"):
+            assert key in a, f'{a.get("slug")}: {key} がありません'
     for s in (s for a in ARTICLES for s in a["related"]):
         assert s in BY_SLUG, f"related に存在しない記事: {s}"
     os.makedirs(os.path.join(ROOT, "articles"), exist_ok=True)
@@ -173,4 +198,5 @@ if __name__ == "__main__":
         write(f'articles/{a["slug"]}.html', build_article(a))
     write("articles/index.html", build_index())
     write("sitemap.xml", build_sitemap())
+    update_tips()
     print(f"生成しました：記事 {len(ARTICLES)} 本 + 一覧 + sitemap.xml")

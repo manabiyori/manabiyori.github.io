@@ -1101,3 +1101,10 @@ button, a, summary, label, .check, .switch, .cal-day { -webkit-tap-highlight-col
 @media (hover: hover) { .article-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 40%, transparent); } }
 .related h2 { border-top: none; padding-top: 0; }
 @media (max-width: 480px) { .doc-nav > a:not(.btn) { font-size: 13px; } .doc-nav { gap: 10px; } }
+.tag-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.tag-chips a {
+  padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none;
+  color: var(--text) !important; border: 1px solid var(--border); background: var(--surface-solid);
+}
+@media (pointer: coarse) { .tag-chips a { min-height: 40px; display: inline-flex; align-items: center; } }
+.article-section { scroll-margin-top: 16px; }
