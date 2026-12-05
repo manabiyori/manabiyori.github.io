@@ -65,6 +65,8 @@
       autoStart: false,
       sound: true,
       notify: false,
+      remind: false,       // 期限のお知らせ
+      remindTime: '18:00', // 期限のお知らせを出す時刻
       welcomeDismissed: false,
       lastBackupAt: null,  // 最後にバックアップ（エクスポート）した時刻
       backupSnoozeUntil: null, // バックアップのお知らせを閉じた期限
@@ -561,10 +563,62 @@
   }
 
   // 後続STEPで使う共通APIを公開
+  /* ---------------------------------------------------------
+     通知（タイマー終了・期限のお知らせで共通）
+     Android の Chrome や iPhone（ホーム画面に追加したアプリ）は
+     new Notification() が使えないため、Service Worker 経由で表示する
+     --------------------------------------------------------- */
+  const notifySupported = () => 'Notification' in window;
+
+  async function requestNotify() {
+    if (!notifySupported()) { toast('このブラウザは通知に対応していません'); return false; }
+    if (Notification.permission === 'granted') return true;
+    if (Notification.permission === 'denied') {
+      toast('通知がブロックされています（ブラウザのサイト設定から許可できます）');
+      return false;
+    }
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') toast('通知が許可されませんでした（ブラウザの設定から許可できます）');
+    return p === 'granted';
+  }
+
+  async function swRegistration() {
+    if (!('serviceWorker' in navigator)) return null;
+    try {
+      return await Promise.race([
+        navigator.serviceWorker.getRegistration(),
+        new Promise((r) => setTimeout(() => r(null), 1500)),
+      ]) || null;
+    } catch (_) { return null; }
+  }
+
+  /** 通知を表示（許可済みのときだけ）。url はクリック時に開く画面（例：'#dashboard'） */
+  async function showNotification(title, { body = '', tag, url = '#dashboard', silent = false, renotify = false } = {}) {
+    if (!notifySupported() || Notification.permission !== 'granted') return false;
+    const opts = {
+      body, tag, silent, renotify: Boolean(tag && renotify),
+      icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url },
+    };
+    const reg = await swRegistration();
+    try {
+      if (reg) { await reg.showNotification(title, opts); return true; }
+      const n = new Notification(title, opts);
+      n.onclick = () => { window.focus(); location.hash = url; n.close(); };
+      return true;
+    } catch (_) { return false; }
+  }
+
+  async function closeNotifications(tag) {
+    const reg = await swRegistration();
+    if (!reg || !reg.getNotifications) return;
+    try { (await reg.getNotifications({ tag })).forEach((n) => n.close()); } catch (_) { /* noop */ }
+  }
+
   window.StudyHub = {
     Store, dateKey, parseDateKey, daysUntil, uid, escapeHTML, formatMinutes, toast, getSubject, SUBJECT_COLORS,
     pageTitle, currentRoute: () => currentRoute,
     STORAGE_KEY, normalize, defaultData,
+    notifySupported, requestNotify, showNotification, closeNotifications,
   };
 
   document.addEventListener('DOMContentLoaded', init);

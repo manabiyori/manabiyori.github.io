@@ -1109,3 +1109,34 @@ button, a, summary, label, .check, .switch, .cal-day { -webkit-tap-highlight-col
 @media (pointer: coarse) { .tag-chips a { min-height: 40px; display: inline-flex; align-items: center; } }
 .article-section { scroll-margin-top: 16px; }
 .contact-btn { color: #fff !important; text-decoration: none; margin: 4px 0 8px; }
+
+/* =========================================================
+   バックグラウンド表示（小窓）・期限のお知らせ
+   ========================================================= */
+.timer-pip { margin-top: -6px; }
+.timer-pip .icon { width: 16px; height: 16px; }
+.pip-video { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -10px; bottom: 0; }
+
+.due-card { margin-bottom: 16px; }
+.due-card .card-title { display: inline-flex; align-items: center; gap: 8px; }
+.due-card .card-title .icon { width: 18px; height: 18px; color: #f59e0b; }
+.due-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.due-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 10px;
+  color: var(--text); text-decoration: none; transition: background .2s;
+}
+.due-item:hover { background: var(--track); }
+.due-item > .icon { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.due-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.due-title small { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.due-label { flex: none; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.due-label.hot { color: #b91c1c; background: color-mix(in srgb, #ef4444 14%, transparent); }
+.due-label.warm { color: #92400e; background: color-mix(in srgb, #f59e0b 18%, transparent); }
+[data-theme="dark"] .due-label.hot { color: #fca5a5; }
+[data-theme="dark"] .due-label.warm { color: #fcd34d; }
+.due-more { padding: 6px 8px 0; font-size: 12px; color: var(--muted); }
+
+#remind-card .switch-row { border-top: none; padding-top: 0; }
+.remind-time-row { padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.remind-time-row .select-sm { min-width: 110px; }
+.remind-note { margin: 4px 0 12px; font-size: 12px; line-height: 1.7; color: var(--muted); }

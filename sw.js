@@ -2,7 +2,7 @@
    ・ページ本体（HTML）はネット優先：更新がすぐ届き、圏外ではキャッシュで開く
    ・CSS/JS/アイコンはキャッシュ優先：?v= 付きなので更新時はURLごと変わる
    ・ユーザーの学習データはLocalStorageにあり、ここでは一切扱わない */
-const VERSION = 'v20';
+const VERSION = 'v21';
 const CACHE = `studyhub-${VERSION}`;
 const ASSETS = [
   './',
@@ -10,14 +10,15 @@ const ASSETS = [
   './manifest.webmanifest',
   './privacy.html',
   './terms.html',
-  './css/style.css?v=20',
-  './js/app.js?v=20',
-  './js/timer.js?v=20',
-  './js/todo.js?v=20',
-  './js/plan.js?v=20',
-  './js/tests.js?v=20',
-  './js/analytics.js?v=20',
-  './js/backup.js?v=20',
+  './css/style.css?v=21',
+  './js/app.js?v=21',
+  './js/timer.js?v=21',
+  './js/todo.js?v=21',
+  './js/plan.js?v=21',
+  './js/tests.js?v=21',
+  './js/analytics.js?v=21',
+  './js/backup.js?v=21',
+  './js/reminders.js?v=21',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -62,4 +63,21 @@ self.addEventListener('fetch', (event) => {
       return res;
     }))
   );
+});
+
+// 通知をタップしたら、開いている StudyHub を前面に出して該当画面へ（なければ新しく開く）
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const hash = (event.notification.data && event.notification.data.url) || '#dashboard';
+  const target = new URL('./' + hash, self.registration.scope).href;
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const client = list.find((c) => c.url.startsWith(self.registration.scope) && !c.url.includes('/articles/'));
+    if (client) {
+      await client.focus();
+      try { await client.navigate(target); } catch (_) { client.postMessage({ type: 'open', hash }); }
+      return;
+    }
+    await self.clients.openWindow(target);
+  })());
 });

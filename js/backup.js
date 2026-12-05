@@ -124,6 +124,8 @@
       autoStart: bool(s.autoStart),
       sound: s.sound === undefined ? base.sound : bool(s.sound),
       notify: false, // 通知の許可は端末ごとに必要なので引き継がない
+      remind: false,
+      remindTime: typeof s.remindTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.remindTime) ? s.remindTime : base.remindTime,
       welcomeDismissed: bool(s.welcomeDismissed),
       lastBackupAt: time(s.lastBackupAt),
       backupSnoozeUntil: time(s.backupSnoozeUntil),

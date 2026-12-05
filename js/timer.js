@@ -75,6 +75,7 @@
     saveState();
     startTicker();
     render();
+    syncBackgroundNotice();
   }
 
   function pause() {
@@ -85,6 +86,7 @@
     saveState();
     stopTicker();
     render();
+    syncBackgroundNotice();
   }
 
   /** 現在のモードを指定モードの初期状態にする（教科・セット数は引き継ぐ） */
@@ -236,9 +238,170 @@
     if (s.sound) beep();
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     toast(msg);
-    if (s.notify && 'Notification' in window && Notification.permission === 'granted' && document.hidden) {
-      try { new Notification('StudyHub', { body: msg, tag: 'studyhub-timer' }); } catch (_) { /* Android等は非対応 */ }
+    if (s.notify && document.hidden) {
+      SH.showNotification('StudyHub', { body: msg, tag: NOTICE_TAG, renotify: true, url: '#timer' });
     }
+  }
+
+  /* ---------------------------------------------------------
+     バックグラウンド表示①：通知に残り時間を表示
+     別のタブ・アプリに切り替えたとき「集中中・14:25に終了」を通知に出す
+     --------------------------------------------------------- */
+  const NOTICE_TAG = 'studyhub-timer';
+  const clock = (t) => new Date(t).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+
+  function syncBackgroundNotice() {
+    if (!Store.data.settings.notify) return;
+    if (!document.hidden) { SH.closeNotifications(NOTICE_TAG); return; }
+    if (state.status === 'idle') return; // 終了通知はそのまま残す
+    const label = MODES[state.mode].label;
+    const subject = state.mode === 'focus' ? `（${getSubject(state.subjectId).name}）` : '';
+    const body = state.status === 'running'
+      ? `${label}中${subject}・${clock(state.endAt)} に終了（残り約${Math.max(1, Math.ceil(remaining() / 60000))}分）`
+      : `${label}を一時停止中・残り ${fmt(remaining())}`;
+    SH.showNotification(`StudyHub ${label}`, { body, tag: NOTICE_TAG, silent: true, url: '#timer' });
+  }
+
+  /* ---------------------------------------------------------
+     バックグラウンド表示②：小窓（ピクチャー・イン・ピクチャー）
+     - PCのChrome/Edge：Document Picture-in-Picture（ボタン付きの小窓）
+     - それ以外：動画のピクチャー・イン・ピクチャー（キャンバスを動画にして表示）
+     --------------------------------------------------------- */
+  const pip = { win: null, video: null, canvas: null, timer: null };
+  const docPipSupported = () => Boolean(window.documentPictureInPicture && window.documentPictureInPicture.requestWindow);
+  const videoPipSupported = () => document.pictureInPictureEnabled === true
+    && typeof HTMLCanvasElement.prototype.captureStream === 'function';
+  const pipSupported = () => docPipSupported() || videoPipSupported();
+
+  function pipView() {
+    const rem = remaining();
+    return {
+      label: MODES[state.mode].label,
+      time: fmt(rem),
+      ratio: state.durationMs > 0 ? rem / state.durationMs : 0,
+      sub: state.status === 'running' ? `${clock(state.endAt)} に終了`
+        : state.status === 'paused' ? '一時停止中' : '待機中',
+      running: state.status === 'running',
+      brk: state.mode !== 'focus',
+    };
+  }
+
+  function toggleRun() { if (state.status === 'running') pause(); else start(); }
+
+  async function openPip() {
+    if (pip.win || pip.video) { closePip(); return; }
+    try {
+      if (docPipSupported()) await openDocPip(); else await openVideoPip();
+    } catch (err) {
+      closePip();
+      toast('この端末・ブラウザでは小窓表示を開けませんでした');
+    }
+  }
+
+  async function openDocPip() {
+    const win = await window.documentPictureInPicture.requestWindow({ width: 260, height: 220 });
+    pip.win = win;
+    const dark = document.documentElement.dataset.theme === 'dark';
+    win.document.title = 'StudyHub タイマー';
+    win.document.head.innerHTML = `<meta charset="utf-8"><style>
+      *{box-sizing:border-box;margin:0}
+      body{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+        font-family:"Inter","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+        background:${dark ? '#0b0f1a' : '#f4f6fb'};color:${dark ? '#e6eaf5' : '#0f172a'};user-select:none}
+      .l{font-size:13px;font-weight:700;letter-spacing:.12em;color:#4f7cff}
+      .brk .l{color:#10b981}
+      .t{font-size:clamp(40px,22vw,72px);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+      .s{font-size:12px;color:${dark ? '#8b95b0' : '#64748b'}}
+      .bar{width:78%;height:6px;border-radius:9px;background:${dark ? 'rgba(255,255,255,.1)' : 'rgba(15,23,42,.08)'};overflow:hidden}
+      .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4f7cff,#22d3ee)}
+      .brk .bar i{background:linear-gradient(90deg,#10b981,#84cc16)}
+      button{margin-top:4px;border:0;border-radius:999px;padding:8px 20px;font:inherit;font-size:14px;font-weight:700;color:#fff;
+        background:linear-gradient(135deg,#4f7cff,#22d3ee);cursor:pointer}
+      .brk button{background:linear-gradient(135deg,#10b981,#84cc16)}
+    </style>`;
+    win.document.body.innerHTML = '<span class="l"></span><span class="t" role="timer"></span><span class="s"></span><div class="bar"><i></i></div><button type="button"></button>';
+    const q = (sel) => win.document.querySelector(sel);
+    q('button').addEventListener('click', () => { toggleRun(); update(); });
+    const update = () => {
+      const v = pipView();
+      win.document.body.classList.toggle('brk', v.brk);
+      q('.l').textContent = v.label;
+      q('.t').textContent = v.time;
+      q('.s').textContent = v.sub;
+      q('.bar i').style.width = `${Math.round(v.ratio * 100)}%`;
+      q('button').textContent = v.running ? '一時停止' : state.status === 'paused' ? '再開' : '開始';
+    };
+    update();
+    // 小窓は常に表示中なので、小窓側のタイマーで更新（元のタブが裏にあっても間引かれにくい）
+    pip.timer = win.setInterval(() => { tick(); update(); }, 500);
+    win.addEventListener('pagehide', () => { pip.win = null; pip.timer = null; renderPipButton(); });
+    renderPipButton();
+  }
+
+  function drawPipCanvas() {
+    const c = pip.canvas; if (!c) return;
+    const g = c.getContext('2d');
+    const v = pipView();
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const W = c.width, H = c.height;
+    g.fillStyle = dark ? '#0b0f1a' : '#f4f6fb'; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center';
+    g.fillStyle = v.brk ? '#10b981' : '#4f7cff';
+    g.font = '700 26px "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';
+    g.fillText(v.label, W / 2, 62);
+    g.fillStyle = dark ? '#e6eaf5' : '#0f172a';
+    g.font = '700 112px "Inter","Hiragino Sans","Noto Sans JP",sans-serif';
+    g.fillText(v.time, W / 2, 178);
+    g.fillStyle = dark ? '#8b95b0' : '#64748b';
+    g.font = '500 24px "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif';
+    g.fillText(v.sub, W / 2, 222);
+    const bw = W * 0.7, bx = (W - bw) / 2, by = 244;
+    g.fillStyle = dark ? 'rgba(255,255,255,.12)' : 'rgba(15,23,42,.1)'; g.fillRect(bx, by, bw, 8);
+    g.fillStyle = v.brk ? '#10b981' : '#4f7cff'; g.fillRect(bx, by, bw * v.ratio, 8);
+  }
+
+  async function openVideoPip() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 480; canvas.height = 270;
+    pip.canvas = canvas;
+    drawPipCanvas();
+    const video = document.createElement('video');
+    video.muted = true; video.playsInline = true; video.className = 'pip-video';
+    video.srcObject = canvas.captureStream();
+    document.body.appendChild(video);
+    pip.video = video;
+    await video.play();
+    await video.requestPictureInPicture();
+    pip.timer = setInterval(() => { tick(); drawPipCanvas(); }, 500);
+    // 小窓の再生/一時停止ボタンでタイマーも操作できるように
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: 'StudyHub タイマー' });
+        navigator.mediaSession.setActionHandler('play', () => { start(); video.play(); });
+        navigator.mediaSession.setActionHandler('pause', () => { pause(); video.play(); });
+      } catch (_) { /* 非対応 */ }
+    }
+    video.addEventListener('leavepictureinpicture', () => closePip());
+    renderPipButton();
+  }
+
+  function closePip() {
+    if (pip.win) { try { pip.win.close(); } catch (_) { /* noop */ } }
+    if (pip.timer) { clearInterval(pip.timer); }
+    if (pip.video) {
+      if (document.pictureInPictureElement === pip.video) document.exitPictureInPicture().catch(() => {});
+      pip.video.srcObject && pip.video.srcObject.getTracks().forEach((t) => t.stop());
+      pip.video.remove();
+    }
+    Object.assign(pip, { win: null, video: null, canvas: null, timer: null });
+    renderPipButton();
+  }
+
+  function renderPipButton() {
+    const btn = $('#timer-pip');
+    if (!btn) return;
+    btn.hidden = !pipSupported();
+    $('#timer-pip-label').textContent = (pip.win || pip.video) ? '小窓を閉じる' : '小窓で表示';
   }
 
   /* ---------------------------------------------------------
@@ -379,14 +542,7 @@
     $$('[data-toggle]').forEach((inp) => inp.addEventListener('change', async () => {
       const key = inp.dataset.toggle;
       let on = inp.checked;
-      if (key === 'notify' && on) {
-        if (!('Notification' in window)) {
-          toast('このブラウザは通知に対応していません'); on = false;
-        } else if (Notification.permission !== 'granted') {
-          const p = await Notification.requestPermission();
-          if (p !== 'granted') { toast('通知が許可されませんでした（ブラウザの設定から許可できます）'); on = false; }
-        }
-      }
+      if (key === 'notify' && on) on = await SH.requestNotify();
       if (key === 'sound' && on) { unlockAudio(); beep(); }
       inp.checked = on;
       Store.update((d) => { d.settings[key] = on; });
@@ -432,7 +588,9 @@
       render();
     });
     // タブ復帰時に即座に表示を更新（終了していれば記録）
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); syncBackgroundNotice(); });
+    // 小窓
+    $('#timer-pip').addEventListener('click', () => { unlockAudio(); openPip(); });
   }
 
   /* ---------------------------------------------------------
@@ -454,6 +612,7 @@
     render();
     renderLog();
     renderSettings();
+    renderPipButton();
   }
 
   document.addEventListener('DOMContentLoaded', init);
