@@ -190,7 +190,8 @@ Webサーバー（http/https）で公開すると、オフラインでも開け�
   5. Google Search Console に新しいURLを登録し、`sitemap.xml` を送信し直す
 - 注意：古いURL（study-hub777.github.io）は転送されず開けなくなります。ブラウザの保存データはURLごとに分かれるため、旧URLで使っていた人は「バックアップを保存」→新URLで「復元」が必要です
 - [x] お問い合わせ窓口（Googleフォーム）を作成し、contact.html・規約ページ・全ページのフッターからリンク
-- [ ] 公開後、スマホで開いて「ホーム画面に追加」できるか確認
+- [x] 公開後、スマホで開いて「ホーム画面に追加」できるか確認
+- [x] Google Search Console に新URLを登録し、sitemap.xml を送信（旧URLのプロパティは削除）
 
 ### 公開後にやること（収益化に向けて）
 1. **Google Search Console** に登録し、サイトマップ（`sitemap.xml`）を送信 → 検索結果に出るようにする
