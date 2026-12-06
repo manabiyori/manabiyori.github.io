@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://study-hub777.github.io/sitemap.xml
+Sitemap: https://manabiyori.github.io/sitemap.xml

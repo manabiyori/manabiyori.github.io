@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from articles_content import ARTICLES  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://study-hub777.github.io/"
+SITE = "https://manabiyori.github.io/"
 CSS_VER = "22"
 PUBLISHED = "2026-12-05"
 BY_SLUG = {a["slug"]: a for a in ARTICLES}

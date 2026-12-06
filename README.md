@@ -13,7 +13,7 @@ Webサーバー（http/https）で公開すると、オフラインでも開け�
 ## フォルダ構成
 
 ```
-StudyHub/        ※ フォルダ名は旧名のまま
+マナビヨリ/
 ├── index.html      画面（全ページを含む1ページ構成）
 ├── css/style.css   デザイン（ライト／ダーク、レスポンシブ）
 ├── js/app.js       共通の動作（データ保存・画面切替・テーマ・ダッシュボード・教科）
@@ -24,6 +24,7 @@ StudyHub/        ※ フォルダ名は旧名のまま
 ├── js/analytics.js 学習分析（SVGグラフ・ライブラリ不使用）
 ├── js/backup.js    データのバックアップ・復元
 ├── js/reminders.js 期限のお知らせ（ダッシュボードの「期限が近いもの」と通知）
+├── js/autoplan.js  テストまでの勉強計画を自動で作る
 ├── manifest.webmanifest  ホーム画面に追加するための設定（PWA）
 ├── sw.js           オフライン対応（Service Worker）
 ├── icons/          アプリアイコン（SVG・PNG）・SNSシェア画像（og-image.png）
@@ -153,6 +154,15 @@ StudyHub/        ※ フォルダ名は旧名のまま
 - 通知は Service Worker 経由で表示（Android の Chrome、iPhone のホーム画面に追加したアプリでも動くように）
 - **制限**：サーバーを使わないため、通知が届くのはマナビヨリを開いている間（別のタブ・バックグラウンドを含む）だけ。完全に閉じている間は届かない（次に開いたときダッシュボードで確認できる）
 
+## テストまでの計画を自動で作る（公開後の追加機能）
+- テスト画面の「テスト別の学習計画」→「自動で計画を作る」
+- 入力：開始日・1日の勉強時間・休む曜日・最後の総復習の日数（なし〜3日）・教科・教科ごとの範囲（教材名、ページ／Unit／章／問題の「から〜まで」）
+- 範囲を勉強日に分けて「数学 ワーク p.20〜25」のような予定にし、教科が偏らないように並べる（1日の時間が60分以上なら2教科、120分以上なら3教科）
+- 範囲が日数より短いときは、同じ単元を「2回目」「3回目」として繰り返す。範囲なしの教科は「○○の勉強」
+- 最後の数日は全教科の「総復習」（勉強日が少ないときは範囲の勉強を優先して総復習を減らす）
+- 追加前にプレビューで確認。このテストの今日以降の未完了の予定を消して作り直すこともできる（どちらも「元に戻す」付き）
+- 作った予定は普通の予定と同じで、学習計画のカレンダーにも入り、あとから編集・削除できる
+
 ## 勉強のコツ（記事）
 検索から利用者を増やし、広告審査（AdSense）にも必要な「読める内容」を用意するための記事ページです。
 - 記事（全20本・6カテゴリ）：ポモドーロ／テスト計画／やる気／集中力／暗記／記録／ToDo／テストの振り返り／習慣／休憩／睡眠／朝と夜／英単語／数学／ノート／長期休みの計画／音楽／受験の始め方／スキマ時間／テスト前日・当日
@@ -170,8 +180,15 @@ StudyHub/        ※ フォルダ名は旧名のまま
 4. 数分後に `https://ユーザー名.github.io/studyhub/` で公開されます
 
 ### 公開URLと残りの作業
-- 公開URL：**https://study-hub777.github.io/**（リポジトリ名 `Study-Hub777.github.io`）
-- [x] `robots.txt`・`sitemap.xml`・`index.html`（canonical・og:url・og:image）に公開URLを設定済み
+- 公開URL：**https://manabiyori.github.io/**（旧URL https://study-hub777.github.io/ から変更）
+- サイト内のURL（canonical・og:url・og:image・sitemap.xml・robots.txt・記事）は新しいURLに書き換え済み
+- **URLを切り替える手順（GitHub側の作業）**
+  1. GitHub の Settings → Account → Change username で、ユーザー名を `Study-Hub777` から `manabiyori` に変更
+  2. リポジトリ `Study-Hub777.github.io` の Settings → General → Repository name を `manabiyori.github.io` に変更
+  3. 手元の接続先を変更：`git remote set-url origin https://github.com/manabiyori/manabiyori.github.io.git` → `git push`
+  4. 数分後に https://manabiyori.github.io/ で開けることを確認
+  5. Google Search Console に新しいURLを登録し、`sitemap.xml` を送信し直す
+- 注意：古いURL（study-hub777.github.io）は転送されず開けなくなります。ブラウザの保存データはURLごとに分かれるため、旧URLで使っていた人は「バックアップを保存」→新URLで「復元」が必要です
 - [x] お問い合わせ窓口（Googleフォーム）を作成し、contact.html・規約ページ・全ページのフッターからリンク
 - [ ] 公開後、スマホで開いて「ホーム画面に追加」できるか確認
 

@@ -7,14 +7,14 @@
   <meta name="theme-color" content="#0b0f1a">
   <meta name="google-site-verification" content="eMsJe4hK_AnCDOfrPIEYdH_FWGbGxbI-mz4um45NNlY">
   <!-- SEO / SNSシェア -->
-  <link rel="canonical" href="https://study-hub777.github.io/">
-  <meta property="og:url" content="https://study-hub777.github.io/">
+  <link rel="canonical" href="https://manabiyori.github.io/">
+  <meta property="og:url" content="https://manabiyori.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="マナビヨリ">
   <meta property="og:title" content="マナビヨリ — 勉強を、もっとシンプルに。">
   <meta property="og:description" content="ポモドーロタイマー・ToDo・学習計画・テスト管理・学習分析をひとつに。無料・登録不要の勉強管理アプリ。">
   <meta property="og:locale" content="ja_JP">
-  <meta property="og:image" content="https://study-hub777.github.io/icons/og-image.png">
+  <meta property="og:image" content="https://manabiyori.github.io/icons/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="マナビヨリ">
-  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="stylesheet" href="css/style.css?v=23">
   <script>
     // チラつき防止：描画前にテーマを適用
     (function () {
@@ -433,7 +433,10 @@
               </div>
               <ul class="td-subjects" id="td-subjects"></ul>
 
-              <h3 class="td-section">テスト別の学習計画</h3>
+              <div class="td-section-head">
+                <h3 class="td-section">テスト別の学習計画</h3>
+                <button class="btn btn-sm" type="button" id="td-auto"><svg class="icon"><use href="#i-plus"/></svg>自動で計画を作る</button>
+              </div>
               <div id="td-plans"></div>
 
               <form class="plan-form td-form" id="td-form" autocomplete="off">
@@ -652,6 +655,38 @@
     </form>
   </dialog>
 
+  <!-- テストまでの計画を自動で作るダイアログ -->
+  <dialog class="modal modal-wide" id="autoplan-dialog">
+    <form method="dialog" autocomplete="off">
+      <h2 class="card-title" id="ap-title">計画を自動で作る</h2>
+      <div class="form-stack">
+        <div class="form-grid">
+          <label class="field"><span>開始日</span><input class="input" id="ap-start" type="date" required></label>
+          <label class="field"><span>1日の勉強時間（分）</span><input class="input" id="ap-min" type="number" min="10" max="600" step="5" inputmode="numeric" required></label>
+        </div>
+        <div class="form-grid">
+          <div class="field"><span>休む曜日</span><div class="pick-chips ap-rest" id="ap-rest" role="group" aria-label="休む曜日"></div></div>
+          <label class="field"><span>最後の総復習</span>
+            <select class="select" id="ap-review">
+              <option value="0">なし</option><option value="1">1日</option><option value="2" selected>2日</option><option value="3">3日</option>
+            </select>
+          </label>
+        </div>
+        <div class="field"><span>教科</span><div class="pick-chips" id="ap-subjects" role="group" aria-label="計画に入れる教科"></div></div>
+        <div class="field"><span>教科ごとの範囲（ページや単元を日ごとに分けます）</span><div class="ap-ranges" id="ap-ranges"></div></div>
+        <label class="ap-replace" id="ap-replace-row" hidden><input type="checkbox" id="ap-replace"><span id="ap-replace-text"></span></label>
+        <div class="ap-result">
+          <p class="ap-summary" id="ap-summary" aria-live="polite"></p>
+          <div class="ap-preview" id="ap-preview"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" formnovalidate>キャンセル</button>
+        <button class="btn btn-primary" value="ok" id="ap-ok">この計画を追加</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- インポート確認ダイアログ -->
   <dialog class="modal" id="import-dialog">
     <form method="dialog">
@@ -693,14 +728,15 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/app.js?v=22"></script>
-  <script src="js/timer.js?v=22"></script>
-  <script src="js/todo.js?v=22"></script>
-  <script src="js/plan.js?v=22"></script>
-  <script src="js/tests.js?v=22"></script>
-  <script src="js/analytics.js?v=22"></script>
-  <script src="js/backup.js?v=22"></script>
-  <script src="js/reminders.js?v=22"></script>
+  <script src="js/app.js?v=23"></script>
+  <script src="js/timer.js?v=23"></script>
+  <script src="js/todo.js?v=23"></script>
+  <script src="js/plan.js?v=23"></script>
+  <script src="js/tests.js?v=23"></script>
+  <script src="js/analytics.js?v=23"></script>
+  <script src="js/backup.js?v=23"></script>
+  <script src="js/reminders.js?v=23"></script>
+  <script src="js/autoplan.js?v=23"></script>
   <script>
     // オフライン対応（http/https で開いたときだけ。file:// では登録しない）
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

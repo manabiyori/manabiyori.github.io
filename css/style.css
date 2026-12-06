@@ -1140,3 +1140,33 @@ button, a, summary, label, .check, .switch, .cal-day { -webkit-tap-highlight-col
 .remind-time-row { padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px; }
 .remind-time-row .select-sm { min-width: 110px; }
 .remind-note { margin: 4px 0 12px; font-size: 12px; line-height: 1.7; color: var(--muted); }
+
+/* ===== テストまでの計画を自動で作る ===== */
+.td-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 22px 0 6px; }
+.td-section-head .td-section { margin: 0; }
+.modal-wide { width: min(640px, calc(100vw - 32px)); }
+.ap-rest .filter-chip { min-width: 40px; justify-content: center; }
+.ap-ranges { display: flex; flex-direction: column; gap: 8px; }
+.ap-row { display: grid; grid-template-columns: auto 1fr 112px 172px; align-items: center; gap: 8px; }
+.ap-row .chip { min-width: 0; }
+.ap-range { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+.ap-range[hidden] { display: none; }
+.ap-range .input { width: 72px; }
+.ap-replace { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; cursor: pointer; }
+.ap-replace input { margin-top: 3px; accent-color: var(--accent); }
+.ap-result { border-top: 1px solid var(--border); padding-top: 12px; }
+.ap-summary { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+.ap-summary.is-error { color: #b45309; }
+.ap-preview { max-height: 260px; overflow: auto; overscroll-behavior: contain; border-radius: var(--radius-sm); background: var(--track); padding: 4px 12px 10px; }
+.ap-preview:empty { display: none; }
+.ap-day h4 { margin: 8px 0 2px; font-size: 12px; color: var(--muted); }
+.ap-day ul { list-style: none; margin: 0; padding: 0; }
+.ap-day li { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0; }
+.ap-day li .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ap-day .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c, var(--accent)); }
+@media (max-width: 560px) {
+  .ap-row { grid-template-columns: 1fr 1fr; }
+  .ap-row .chip { grid-column: 1 / -1; justify-self: start; }
+  .ap-range { grid-column: 1 / -1; }
+  .ap-range .input { flex: 1; width: auto; }
+}

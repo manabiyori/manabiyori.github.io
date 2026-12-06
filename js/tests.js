@@ -370,6 +370,7 @@
 
   // 学習計画画面などから参照できるように公開
   SH.getTest = getTest;
+  SH.currentTestId = () => selectedId;
 
   document.addEventListener('DOMContentLoaded', init);
 })();
