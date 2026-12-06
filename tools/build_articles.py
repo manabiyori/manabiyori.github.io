@@ -56,7 +56,8 @@ def head(title, desc, url, og_type="article", extra=""):
   <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
   <link rel="stylesheet" href="../css/style.css?v={CSS_VER}">
 {THEME_SCRIPT}
-{extra}</head>
+{extra}  <script src="../js/ga.js?v=1" async></script>
+</head>
 <body class="doc-page">
   <header class="doc-header">
     <a class="brand" href="../" aria-label="マナビヨリトップへ">
