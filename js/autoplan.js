@@ -5,6 +5,7 @@
    - 範囲（p.20〜60 など）を勉強日に分けて、教科が偏らないように並べる
    - 最後の数日は「総復習」にする
    - 作った予定はプレビューで確認してから追加（テスト別の学習計画＋カレンダー）
+   - 計画の組み直し：遅れた予定を、今日からテスト前日までに順番を保って並べ直す
    ========================================================= */
 (() => {
   'use strict';
@@ -160,8 +161,34 @@
     return { ok: true, plans, days: days.length, studyDays: studyDays.length, reviewDays: reviewDays.length };
   }
 
+  /**
+   * 計画の組み直し：終わっていない予定を、順番を変えずに start〜テスト前日の勉強日へ均等に並べ直す
+   * @param {Array<{id, date, createdAt}>} plans 終わっていない予定
+   * @returns {{ ok: true, moves: Array<{id, from, to}>, days: string[] } | { ok: false, error }}
+   */
+  function replan(plans, { start, testDate, restDays = [] }) {
+    if (!isKey(start) || !isKey(testDate)) return { ok: false, error: '日付が正しくありません' };
+    if (!plans.length) return { ok: false, error: '組み直す予定がありません' };
+    const last = addDays(testDate, -1);
+    if (start > last) return { ok: false, error: 'テストの前日までに勉強できる日がありません' };
+    const rest = new Set(restDays.map(Number));
+    const days = [];
+    for (let k = start; k <= last && days.length < 400; k = addDays(k, 1)) {
+      if (!rest.has(fromKey(k).getDay())) days.push(k);
+    }
+    if (!days.length) return { ok: false, error: '勉強できる日がありません（休む曜日を減らしてください）' };
+    const sorted = [...plans].sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+    const L = sorted.length;
+    const D = days.length;
+    // 予定が日数以下なら、最初の予定を初日・最後の予定をテスト前日に置いて間を均等にあける（総復習は最後に残る）
+    // 予定の方が多ければ、どの日にも予定が入るように均等に詰める
+    const at = (i) => (L <= D ? (L === 1 ? 0 : Math.round((i * (D - 1)) / (L - 1))) : Math.floor((i * D) / L));
+    const moves = sorted.map((p, i) => ({ id: p.id, from: p.date, to: days[at(i)] }));
+    return { ok: true, moves, days };
+  }
+
   // テスト（Node）から使えるように
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { buildPlan, KINDS }; return; }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { buildPlan, replan, KINDS }; return; }
 
   /* =========================================================
      画面
@@ -179,6 +206,33 @@
   const rangeInputs = new Map(); // 教科id → 入力中の範囲（ダイアログを開き直しても残す）
 
   const oldPlans = (t) => Store.data.plans.filter((p) => p.testId === t.id && !p.done && p.date >= dateKey());
+
+  // 休む曜日は次回も使えるように覚えておく（端末の設定扱い。バックアップの対象外）
+  const PREF_KEY = 'studyhub:autoplan';
+  const loadRest = () => {
+    try { const v = JSON.parse(localStorage.getItem(PREF_KEY) || '{}').restDays; return Array.isArray(v) ? v.filter((n) => n >= 0 && n <= 6) : []; } catch (_) { return []; }
+  };
+  const saveRest = (days) => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ restDays: days })); } catch (_) { /* noop */ } };
+  const restChips = (el) => {
+    const rest = new Set(loadRest());
+    el.innerHTML = [...WEEK].map((w, i) =>
+      `<button type="button" class="filter-chip" data-day="${i}" aria-pressed="${rest.has(i)}" aria-label="${w}曜日を休む">${w}</button>`).join('');
+  };
+  const pickedRest = (el) => [...el.querySelectorAll('[aria-pressed="true"]')].map((b) => Number(b.dataset.day));
+
+  /** 日付ごとにまとめたプレビュー（moved=true の予定には「移動」印） */
+  function previewHTML(list) {
+    const groups = new Map();
+    list.forEach((p) => { if (!groups.has(p.date)) groups.set(p.date, []); groups.get(p.date).push(p); });
+    return [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([date, items]) => `
+      <div class="ap-day">
+        <h4>${shortDate(date)}</h4>
+        <ul>${items.map((p) => {
+          const s = getSubject(p.subjectId);
+          return `<li><span class="dot" data-color="${s.color}" aria-hidden="true"></span><span class="grow">${escapeHTML(p.title)}${p.moved ? ' <span class="ap-moved">移動</span>' : ''}</span><span class="muted">${p.minutes ? minText(p.minutes) : ''}</span></li>`;
+        }).join('')}</ul>
+      </div>`).join('');
+  }
 
   function renderRows() {
     const ids = [...$('#ap-subjects').querySelectorAll('[aria-pressed="true"]')].map((b) => b.dataset.id);
@@ -209,7 +263,7 @@
       rangeInputs.set(id, r);
       return { id, name: getSubject(id).name, ...r };
     });
-    const restDays = [...$('#ap-rest').querySelectorAll('[aria-pressed="true"]')].map((b) => Number(b.dataset.day));
+    const restDays = pickedRest($('#ap-rest'));
     return {
       start: $('#ap-start').value, testDate: t.date, dailyMin: $('#ap-min').value,
       restDays, reviewDays: $('#ap-review').value, subjects,
@@ -232,16 +286,7 @@
     $('#ap-summary').classList.remove('is-error');
     const total = result.plans.reduce((s, p) => s + p.minutes, 0);
     $('#ap-summary').textContent = `勉強する日 ${result.studyDays}日${result.reviewDays ? `＋総復習 ${result.reviewDays}日` : ''}・予定 ${result.plans.length}件・合計 ${minText(total)}`;
-    const groups = new Map();
-    result.plans.forEach((p) => { if (!groups.has(p.date)) groups.set(p.date, []); groups.get(p.date).push(p); });
-    box.innerHTML = [...groups.entries()].map(([date, list]) => `
-      <div class="ap-day">
-        <h4>${shortDate(date)}</h4>
-        <ul>${list.map((p) => {
-          const s = getSubject(p.subjectId);
-          return `<li><span class="dot" data-color="${s.color}" aria-hidden="true"></span><span class="grow">${escapeHTML(p.title)}</span><span class="muted">${minText(p.minutes)}</span></li>`;
-        }).join('')}</ul>
-      </div>`).join('');
+    box.innerHTML = previewHTML(result.plans);
     ok.disabled = false;
   }
 
@@ -263,6 +308,7 @@
           data-id="${escapeHTML(s.id)}" aria-pressed="${picked.has(s.id)}">${escapeHTML(s.name)}</button>`).join('')
       : '<span class="muted">設定で教科を追加してください</span>';
     renderRows();
+    restChips($('#ap-rest'));
 
     const old = oldPlans(t).length;
     $('#ap-replace-row').hidden = !old;
@@ -291,6 +337,7 @@
       minutes: p.minutes, done: false, testId: t.id, createdAt: now + i,
     }));
     const addedIds = new Set(added.map((p) => p.id));
+    saveRest(pickedRest($('#ap-rest')));
     Store.update((d) => {
       d.plans = d.plans.filter((p) => !removedIds.has(p.id));
       d.plans.push(...added);
@@ -312,9 +359,6 @@
     if (!dialog) return;
     $('#td-auto').addEventListener('click', open);
 
-    $('#ap-rest').innerHTML = [...WEEK].map((w, i) =>
-      `<button type="button" class="filter-chip" data-day="${i}" aria-pressed="false" aria-label="${w}曜日を休む">${w}</button>`).join('');
-
     const toggle = (e) => {
       const b = e.target.closest('[aria-pressed]');
       if (!b) return;
@@ -335,6 +379,82 @@
     dialog.addEventListener('close', () => {
       if (dialog.returnValue === 'ok') apply();
       testId = null;
+    });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close('cancel'); });
+    initReplan();
+  }
+
+  /* ---------------------------------------------------------
+     計画の組み直し（遅れた予定を、今日からテスト前日までに並べ直す）
+     --------------------------------------------------------- */
+  let replanTest = null;
+  let replanResult = null;
+  const undonePlans = (t) => Store.data.plans.filter((p) => p.testId === t.id && !p.done);
+
+  function renderReplan() {
+    const t = SH.getTest(replanTest);
+    if (!t) return;
+    const plans = undonePlans(t);
+    replanResult = replan(plans, { start: dateKey(), testDate: t.date, restDays: pickedRest($('#rp-rest')) });
+    const ok = $('#rp-ok');
+    if (!replanResult.ok) {
+      $('#rp-summary').textContent = replanResult.error;
+      $('#rp-summary').classList.add('is-error');
+      $('#rp-preview').innerHTML = '';
+      ok.disabled = true;
+      return;
+    }
+    $('#rp-summary').classList.remove('is-error');
+    const to = new Map(replanResult.moves.map((m) => [m.id, m.to]));
+    const moved = replanResult.moves.filter((m) => m.from !== m.to).length;
+    const days = replanResult.days;
+    $('#rp-summary').textContent = `終わっていない予定 ${plans.length}件を、${shortDate(days[0])}〜${shortDate(days[days.length - 1])} の ${days.length}日に並べ直します（${moved}件を移動）`;
+    $('#rp-preview').innerHTML = previewHTML(plans.map((p) => ({ ...p, date: to.get(p.id), moved: to.get(p.id) !== p.date })));
+    ok.disabled = moved === 0;
+  }
+
+  function openReplan() {
+    const t = SH.getTest(SH.currentTestId && SH.currentTestId());
+    if (!t) return;
+    if (t.date <= dateKey()) { toast('テストの前日までに勉強できる日がありません'); return; }
+    replanTest = t.id;
+    $('#rp-title').textContent = `「${t.name}」の計画を組み直す`;
+    restChips($('#rp-rest'));
+    renderReplan();
+    const dialog = $('#replan-dialog');
+    dialog.returnValue = '';
+    dialog.showModal();
+  }
+
+  function applyReplan() {
+    if (!replanResult || !replanResult.ok) return;
+    const moves = replanResult.moves.filter((m) => m.from !== m.to);
+    if (!moves.length) return;
+    saveRest(pickedRest($('#rp-rest')));
+    const apply = (key) => Store.update((d) => {
+      const map = new Map(moves.map((m) => [m.id, m[key]]));
+      d.plans.forEach((p) => { if (map.has(p.id)) p.date = map.get(p.id); });
+    });
+    apply('to');
+    toast(`${moves.length}件の予定を組み直しました`, {
+      action: '元に戻す',
+      onAction: () => { apply('from'); toast('元に戻しました'); },
+    });
+  }
+
+  function initReplan() {
+    const dialog = $('#replan-dialog');
+    if (!dialog) return;
+    document.addEventListener('click', (e) => { if (e.target.closest('#td-replan')) openReplan(); });
+    $('#rp-rest').addEventListener('click', (e) => {
+      const b = e.target.closest('[aria-pressed]');
+      if (!b) return;
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      renderReplan();
+    });
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue === 'ok') applyReplan();
+      replanTest = null;
     });
     dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close('cancel'); });
   }

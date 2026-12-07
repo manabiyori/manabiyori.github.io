@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="マナビヨリ">
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=24">
   <script>
     // チラつき防止：描画前にテーマを適用
     (function () {
@@ -438,6 +438,10 @@
                 <h3 class="td-section">テスト別の学習計画</h3>
                 <button class="btn btn-sm" type="button" id="td-auto"><svg class="icon"><use href="#i-plus"/></svg>自動で計画を作る</button>
               </div>
+              <div class="td-late" id="td-late" hidden>
+                <span id="td-late-text"></span>
+                <button class="btn btn-sm" type="button" id="td-replan">組み直す</button>
+              </div>
               <div id="td-plans"></div>
 
               <form class="plan-form td-form" id="td-form" autocomplete="off">
@@ -688,6 +692,25 @@
     </form>
   </dialog>
 
+  <!-- 計画の組み直しダイアログ -->
+  <dialog class="modal modal-wide" id="replan-dialog">
+    <form method="dialog" autocomplete="off">
+      <h2 class="card-title" id="rp-title">計画を組み直す</h2>
+      <p class="muted small-text rp-lead">終わっていない予定を、順番を変えずに今日からテスト前日までへ均等に並べ直します。</p>
+      <div class="form-stack">
+        <div class="field"><span>休む曜日</span><div class="pick-chips ap-rest" id="rp-rest" role="group" aria-label="休む曜日"></div></div>
+        <div class="ap-result">
+          <p class="ap-summary" id="rp-summary" aria-live="polite"></p>
+          <div class="ap-preview" id="rp-preview"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" formnovalidate>キャンセル</button>
+        <button class="btn btn-primary" value="ok" id="rp-ok">組み直す</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- インポート確認ダイアログ -->
   <dialog class="modal" id="import-dialog">
     <form method="dialog">
@@ -729,15 +752,15 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/app.js?v=23"></script>
-  <script src="js/timer.js?v=23"></script>
-  <script src="js/todo.js?v=23"></script>
-  <script src="js/plan.js?v=23"></script>
-  <script src="js/tests.js?v=23"></script>
-  <script src="js/analytics.js?v=23"></script>
-  <script src="js/backup.js?v=23"></script>
-  <script src="js/reminders.js?v=23"></script>
-  <script src="js/autoplan.js?v=23"></script>
+  <script src="js/app.js?v=24"></script>
+  <script src="js/timer.js?v=24"></script>
+  <script src="js/todo.js?v=24"></script>
+  <script src="js/plan.js?v=24"></script>
+  <script src="js/tests.js?v=24"></script>
+  <script src="js/analytics.js?v=24"></script>
+  <script src="js/backup.js?v=24"></script>
+  <script src="js/reminders.js?v=24"></script>
+  <script src="js/autoplan.js?v=24"></script>
   <script>
     // オフライン対応（http/https で開いたときだけ。file:// では登録しない）
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

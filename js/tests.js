@@ -143,6 +143,11 @@
     $('#td-subjects').innerHTML = rows.join('');
     $('#td-subjects').hidden = !rows.length;
 
+    // 遅れている予定（前日までに終わっていない）があれば、組み直しを案内
+    const late = plans.filter((p) => !p.done && p.date < today()).length;
+    $('#td-late').hidden = !(late && n > 0);
+    $('#td-late-text').textContent = `遅れている予定が ${late}件あります`;
+
     // 日付ごとの計画
     if (!plans.length) {
       $('#td-plans').innerHTML = '<p class="list-empty">このテストに向けた予定を追加しましょう。<br>追加した予定は「学習計画」のカレンダーにも表示されます。</p>';

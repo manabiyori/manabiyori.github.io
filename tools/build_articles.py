@@ -15,7 +15,7 @@ from articles_content import ARTICLES  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://manabiyori.github.io/"
-CSS_VER = "22"
+CSS_VER = "24"
 PUBLISHED = "2026-12-05"
 BY_SLUG = {a["slug"]: a for a in ARTICLES}
 TAG_ORDER = ["集中", "計画", "勉強法", "習慣", "教科別", "テスト"]
