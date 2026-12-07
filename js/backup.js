@@ -18,7 +18,7 @@
   const FORMAT = 1;
   const MAX_FILE = 10 * 1024 * 1024; // 10MB
   const MAX_SUBJECTS = 20;
-  const LIMITS = { subjects: 50, sessions: 200000, tasks: 5000, plans: 20000, tests: 500 };
+  const LIMITS = { subjects: 50, sessions: 200000, tasks: 5000, plans: 20000, tests: 500, decks: 200, cards: 20000 };
   const DAY = 86400000;
 
   let pending = null; // 確認待ちのインポートデータ
@@ -127,6 +127,23 @@
       };
     }, dropped, 'テスト');
 
+    const decks = cleanList(body.decks, LIMITS.decks, (d) => {
+      const name = str(d.name, 40);
+      if (!isId(d.id) || !name) return null;
+      return { id: d.id, name, subjectId: refId(d.subjectId), createdAt: time(d.createdAt) ?? Date.now() };
+    }, dropped, '単語帳');
+    const deckIds = new Set(decks.map((d) => d.id));
+    const cards = cleanList(body.cards, LIMITS.cards, (c) => {
+      const front = str(c.front, 200);
+      const back = str(c.back, 200);
+      if (!isId(c.id) || !deckIds.has(c.deckId) || !front || !back) return null;
+      const level = num(c.level, 0, 7);
+      return {
+        id: c.id, deckId: c.deckId, front, back, level: level === null ? 0 : Math.round(level),
+        due: isDate(c.due) ? c.due : dateKey(), createdAt: time(c.createdAt) ?? Date.now(), reviewedAt: time(c.reviewedAt),
+      };
+    }, dropped, 'カード');
+
     // 設定は既知の項目だけ、型と範囲を確認して取り込む
     const s = isObj(body.settings) ? body.settings : {};
     const base = defaultData().settings;
@@ -150,7 +167,7 @@
     };
 
     return {
-      data: { version: 1, settings, subjects: subjects.length ? subjects : defaultData().subjects, sessions, tasks, plans, tests },
+      data: { version: 1, settings, subjects: subjects.length ? subjects : defaultData().subjects, sessions, tasks, plans, tests, decks, cards },
       dropped,
       exportedAt: isObj(raw) ? time(raw.exportedAt) : null,
     };
@@ -161,7 +178,7 @@
      --------------------------------------------------------- */
   function merge(cur, inc) {
     const out = JSON.parse(JSON.stringify(cur));
-    const added = { subjects: 0, sessions: 0, tasks: 0, plans: 0, tests: 0 };
+    const added = { subjects: 0, sessions: 0, tasks: 0, plans: 0, tests: 0, decks: 0, cards: 0 };
 
     // 教科：同じ名前の教科があればそれに付け替える
     const remap = new Map();
@@ -196,6 +213,8 @@
     addAll('tasks');
     addAll('plans');
     addAll('tests');
+    addAll('decks');
+    addAll('cards');
     return { data: out, added };
   }
 
@@ -316,7 +335,7 @@
     $('#import-meta').textContent = parsed.exportedAt
       ? `${new Date(parsed.exportedAt).toLocaleString('ja-JP')} に保存されたバックアップ（${file.name}）`
       : `ファイル：${file.name}`;
-    const items = [['勉強記録', d.sessions.length], ['タスク', d.tasks.length], ['予定', d.plans.length], ['テスト', d.tests.length], ['教科', d.subjects.length]];
+    const items = [['勉強記録', d.sessions.length], ['タスク', d.tasks.length], ['予定', d.plans.length], ['テスト', d.tests.length], ['単語帳', (d.decks || []).length], ['カード', (d.cards || []).length], ['教科', d.subjects.length]];
     $('#import-counts').innerHTML = items.map(([k, n]) => `<li><span>${k}</span><strong>${n.toLocaleString()}件</strong></li>`).join('');
     const droppedTotal = Object.values(parsed.dropped).reduce((a, b) => a + b, 0);
     $('#import-warn').hidden = !droppedTotal;
@@ -356,7 +375,7 @@
      --------------------------------------------------------- */
   function deleteAll() {
     const d = Store.data;
-    const n = d.sessions.length + d.tasks.length + d.plans.length + d.tests.length;
+    const n = d.sessions.length + d.tasks.length + d.plans.length + d.tests.length + d.cards.length;
     if (!confirm(`すべてのデータ（${n}件の記録・タスク・予定・テストと設定）を削除しますか？`)) return;
     if (!confirm('本当に削除しますか？\n（直後なら「直前の状態に戻す」で復元できます）')) return;
     if (!ensureSnapshot('全削除')) return;
@@ -382,7 +401,7 @@
 
   const hasData = () => {
     const d = Store.data;
-    return d.sessions.length + d.tasks.length + d.plans.length + d.tests.length > 0;
+    return d.sessions.length + d.tasks.length + d.plans.length + d.tests.length + d.decks.length > 0;
   };
 
   /** いちばん古い記録の時刻 */

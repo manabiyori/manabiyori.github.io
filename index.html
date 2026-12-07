@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="マナビヨリ">
-  <link rel="stylesheet" href="css/style.css?v=25">
+  <link rel="stylesheet" href="css/style.css?v=26">
   <script>
     // チラつき防止：描画前にテーマを適用
     (function () {
@@ -72,6 +72,7 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
     <symbol id="i-pip" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/></symbol>
   </svg>
 
@@ -88,6 +89,7 @@
         <li><a class="nav-item" href="#todo" data-route="todo"><svg class="icon"><use href="#i-check"/></svg><span>ToDo</span></a></li>
         <li><a class="nav-item" href="#plan" data-route="plan"><svg class="icon"><use href="#i-calendar"/></svg><span>計画</span></a></li>
         <li><a class="nav-item" href="#tests" data-route="tests"><svg class="icon"><use href="#i-flag"/></svg><span>テスト</span></a></li>
+        <li><a class="nav-item" href="#cards" data-route="cards"><span class="nav-icon"><svg class="icon"><use href="#i-cards"/></svg><span class="nav-badge" data-cards-badge hidden></span></span><span>暗記</span></a></li>
         <li><a class="nav-item" href="#analytics" data-route="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>分析</span></a></li>
         <li class="nav-settings"><a class="nav-item" href="#settings" data-route="settings"><svg class="icon"><use href="#i-gear"/></svg><span>設定</span></a></li>
       </ul>
@@ -214,7 +216,7 @@
             <a class="card quick-item" href="#plan"><svg class="icon"><use href="#i-calendar"/></svg><span><strong>学習計画</strong><small>日付ごとの予定</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
             <a class="card quick-item" href="#tests"><svg class="icon"><use href="#i-flag"/></svg><span><strong>テスト管理</strong><small>残り日数を自動計算</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
             <a class="card quick-item" href="#analytics"><svg class="icon"><use href="#i-chart"/></svg><span><strong>学習分析</strong><small>日別・教科別のグラフ</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
-            <a class="card quick-item" href="#settings"><svg class="icon"><use href="#i-gear"/></svg><span><strong>設定・データ</strong><small>テーマ・バックアップ</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
+            <a class="card quick-item" href="#cards"><svg class="icon"><use href="#i-cards"/></svg><span><strong>暗記カード</strong><small id="quick-cards-desc">覚えたいことをカードで復習</small></span><svg class="icon arrow"><use href="#i-arrow"/></svg></a>
           </div>
 
           <h2 class="section-title">今日の勉強のコツ</h2>
@@ -473,6 +475,65 @@
             </aside>
           </div>
         </section>
+        <!-- ===== 暗記カード ===== -->
+        <section class="page" data-page="cards" hidden>
+          <div class="tests-layout">
+            <div class="tests-main">
+              <details class="card test-add" id="deck-add">
+                <summary><svg class="icon"><use href="#i-plus"/></svg>単語帳を作る</summary>
+                <form id="deck-form" class="form-stack test-form" autocomplete="off">
+                  <div class="form-grid">
+                    <label class="field"><span>名前</span><input class="input" id="deck-name" type="text" maxlength="40" placeholder="例：英単語 Unit 4" required></label>
+                    <label class="field"><span>教科</span><select class="select" id="deck-subject"></select></label>
+                  </div>
+                  <div class="modal-actions"><button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-plus"/></svg>作る</button></div>
+                </form>
+              </details>
+
+              <div class="card cards-summary" id="cards-summary" hidden>
+                <span class="cards-due-all" id="cards-due-all"></span>
+                <button class="btn btn-primary btn-sm" type="button" id="cards-study-all"><svg class="icon"><use href="#i-play"/></svg>まとめて学習</button>
+              </div>
+
+              <div class="test-list" id="deck-list"></div>
+              <label class="ap-replace study-reverse"><input type="checkbox" id="study-reverse"><span>裏から出す（答えを見て問題を思い出す）</span></label>
+            </div>
+
+            <aside class="card test-detail deck-detail" id="deck-detail" hidden aria-live="polite">
+              <header class="detail-head">
+                <div>
+                  <h2 class="detail-title" id="dd-name"></h2>
+                  <p class="deck-meta" id="dd-meta"></p>
+                </div>
+                <div class="detail-actions">
+                  <button class="icon-btn sm" type="button" id="dd-edit" aria-label="単語帳を編集"><svg class="icon"><use href="#i-edit"/></svg></button>
+                  <button class="icon-btn sm danger" type="button" id="dd-delete" aria-label="単語帳を削除"><svg class="icon"><use href="#i-trash"/></svg></button>
+                </div>
+              </header>
+              <div class="dd-actions">
+                <button class="btn btn-primary" type="button" id="dd-study"><svg class="icon"><use href="#i-play"/></svg>学習する</button>
+                <button class="btn" type="button" id="dd-practice" title="次に出す日を変えずに、全部のカードを練習">全部で練習</button>
+              </div>
+
+              <h3 class="td-section">カードを追加</h3>
+              <form class="card-add" id="card-form" autocomplete="off">
+                <input class="input" id="card-front" type="text" maxlength="200" placeholder="表（問題）" required aria-label="カードの表（問題）">
+                <input class="input" id="card-back" type="text" maxlength="200" placeholder="裏（答え）" required aria-label="カードの裏（答え）">
+                <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-plus"/></svg>追加</button>
+              </form>
+              <details class="card-bulk" id="card-bulk-wrap">
+                <summary>まとめて追加する</summary>
+                <p class="muted small-text">1行に1枚。表と裏は「,」（カンマ）・「：」・タブのどれかで区切ります。表計算ソフトの2列をそのまま貼り付けることもできます。</p>
+                <textarea class="input" id="card-bulk" rows="6" placeholder="apple,りんご&#10;orange,オレンジ&#10;1192：鎌倉幕府"></textarea>
+                <div class="modal-actions"><button class="btn btn-primary" type="button" id="card-bulk-add"><svg class="icon"><use href="#i-plus"/></svg>まとめて追加</button></div>
+              </details>
+
+              <h3 class="td-section">カード一覧</h3>
+              <ul class="list" id="dd-cards"></ul>
+            </aside>
+          </div>
+        </section>
+
         <!-- ===== 学習分析 ===== -->
         <section class="page" data-page="analytics" hidden>
           <!-- フィルター（グラフの上に1行） -->
@@ -729,6 +790,69 @@
     </form>
   </dialog>
 
+  <!-- 暗記カード：学習 -->
+  <dialog class="modal modal-wide study-dialog" id="study-dialog" aria-labelledby="study-title">
+    <div class="study-head">
+      <h2 class="card-title" id="study-title"></h2>
+      <button class="icon-btn sm" type="button" id="study-close" aria-label="学習をやめる"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="study-progress"><div class="bar"><span id="study-bar"></span></div><span id="study-progress"></span></div>
+    <div id="study-run">
+      <button type="button" class="study-card" id="study-card" aria-live="polite">
+        <span class="study-q" id="study-q"></span>
+        <span class="study-a" id="study-a" hidden></span>
+        <small class="study-hint" id="study-flip-hint">タップして答えを見る</small>
+      </button>
+      <div class="study-actions" id="study-reveal-wrap">
+        <button class="btn btn-primary" type="button" id="study-reveal">答えを見る</button>
+      </div>
+      <div class="study-actions two" id="study-answer" hidden>
+        <button class="btn study-ng" type="button" id="study-ng">まだ</button>
+        <button class="btn btn-primary" type="button" id="study-ok">覚えた</button>
+      </div>
+      <p class="muted small-text study-keys">キーボード：スペースで答え、←「まだ」・→「覚えた」</p>
+    </div>
+    <div class="study-done" id="study-done" hidden>
+      <p class="study-done-title">おつかれさまでした！</p>
+      <p id="study-result"></p>
+      <p class="muted small-text" id="study-done-next"></p>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="study-back">閉じる</button>
+        <button class="btn btn-primary" type="button" id="study-again">続けて学習</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 暗記カード：単語帳の編集 -->
+  <dialog class="modal" id="deck-dialog">
+    <form method="dialog" autocomplete="off">
+      <h2 class="card-title">単語帳を編集</h2>
+      <div class="form-stack">
+        <label class="field"><span>名前</span><input class="input" id="dedit-name" type="text" maxlength="40" required></label>
+        <label class="field"><span>教科</span><select class="select" id="dedit-subject"></select></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" formnovalidate>キャンセル</button>
+        <button class="btn btn-primary" value="ok">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 暗記カード：カードの編集 -->
+  <dialog class="modal" id="card-dialog">
+    <form method="dialog" autocomplete="off">
+      <h2 class="card-title">カードを編集</h2>
+      <div class="form-stack">
+        <label class="field"><span>表（問題）</span><input class="input" id="cedit-front" type="text" maxlength="200" required></label>
+        <label class="field"><span>裏（答え）</span><input class="input" id="cedit-back" type="text" maxlength="200" required></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" value="cancel" formnovalidate>キャンセル</button>
+        <button class="btn btn-primary" value="ok">保存</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- インポート確認ダイアログ -->
   <dialog class="modal" id="import-dialog">
     <form method="dialog">
@@ -770,16 +894,17 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/app.js?v=25"></script>
-  <script src="js/timer.js?v=25"></script>
-  <script src="js/todo.js?v=25"></script>
-  <script src="js/plan.js?v=25"></script>
-  <script src="js/tests.js?v=25"></script>
-  <script src="js/analytics.js?v=25"></script>
-  <script src="js/backup.js?v=25"></script>
-  <script src="js/reminders.js?v=25"></script>
-  <script src="js/scores.js?v=25"></script>
-  <script src="js/autoplan.js?v=25"></script>
+  <script src="js/app.js?v=26"></script>
+  <script src="js/timer.js?v=26"></script>
+  <script src="js/todo.js?v=26"></script>
+  <script src="js/plan.js?v=26"></script>
+  <script src="js/tests.js?v=26"></script>
+  <script src="js/analytics.js?v=26"></script>
+  <script src="js/backup.js?v=26"></script>
+  <script src="js/reminders.js?v=26"></script>
+  <script src="js/scores.js?v=26"></script>
+  <script src="js/cards.js?v=26"></script>
+  <script src="js/autoplan.js?v=26"></script>
   <script>
     // オフライン対応（http/https で開いたときだけ。file:// では登録しない）
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

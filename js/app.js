@@ -75,7 +75,9 @@
     sessions: [],          // { id, date, subjectId, minutes, endedAt }
     tasks: [],             // { id, title, subjectId, priority('high'|'mid'|'low'), done, createdAt }
     plans: [],             // { id, date, subjectId, title, done, testId }
-    tests: [],             // { id, name, date }
+    tests: [],             // { id, name, date, scores }
+    decks: [],             // { id, name, subjectId, createdAt }（暗記カードの単語帳）
+    cards: [],             // { id, deckId, front, back, level, due, createdAt, reviewedAt }
   });
 
   /** 教科データを {id,name,color} の形にそろえる（文字列だけの旧形式も変換） */
@@ -102,6 +104,8 @@
       tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
       plans: Array.isArray(raw.plans) ? raw.plans : [],
       tests: Array.isArray(raw.tests) ? raw.tests : [],
+      decks: Array.isArray(raw.decks) ? raw.decks : [],
+      cards: Array.isArray(raw.cards) ? raw.cards : [],
     };
   };
 
@@ -226,6 +230,7 @@
     todo: 'ToDoリスト',
     plan: '学習計画',
     tests: 'テスト管理',
+    cards: '暗記カード',
     analytics: '学習分析',
     settings: '設定',
   };

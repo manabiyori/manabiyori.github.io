@@ -1209,3 +1209,62 @@ button, a, summary, label, .check, .switch, .cal-day { -webkit-tap-highlight-col
   .score-row .chip { grid-column: 1 / -1; }
   .ap-sub { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
 }
+
+/* ===== 暗記カード ===== */
+.nav-icon { position: relative; display: inline-flex; }
+.nav-badge { position: absolute; top: -6px; right: -10px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.nav-badge[hidden] { display: none; }
+.cards-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 14px 18px; }
+.cards-due-all { font-weight: 700; }
+.study-reverse { margin: 2px 4px; color: var(--muted); }
+.deck-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; transition: transform .25s var(--ease), border-color .25s, box-shadow .25s; }
+.deck-card:hover { transform: translateY(-2px); }
+.deck-card.is-selected { border-color: color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: var(--shadow), 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
+.deck-due { flex: none; width: 64px; height: 64px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.deck-due strong { font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.deck-due small { font-size: 11px; font-weight: 700; }
+.deck-due.is-zero { background: var(--track); color: var(--muted); }
+.deck-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.deck-name { font-weight: 700; overflow-wrap: anywhere; }
+.deck-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.deck-body .deck-meta { margin: 0; }
+.deck-bar { height: 6px; }
+.dd-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.card-add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+.card-bulk { margin-top: 10px; }
+.card-bulk summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
+.card-bulk p { margin: 8px 0; }
+.card-bulk textarea { width: 100%; resize: vertical; font: inherit; color: var(--text); background: var(--surface-solid); padding: 10px 12px; }
+.card-bulk .modal-actions { margin-top: 8px; }
+.flash-item { gap: 6px; }
+.flash-body { display: flex; flex-direction: column; gap: 2px; }
+.flash-front { font-weight: 600; overflow-wrap: anywhere; }
+.flash-back { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.flash-level { display: flex; align-items: center; gap: 2px; flex: none; }
+.flash-level i { width: 5px; height: 12px; border-radius: 2px; background: var(--track); }
+.flash-level i.on { background: var(--accent); }
+.flash-level small { margin-left: 6px; font-size: 11px; color: var(--muted); min-width: 30px; font-variant-numeric: tabular-nums; }
+.study-dialog { width: min(560px, calc(100vw - 24px)); }
+.study-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.study-head .card-title { margin: 0; overflow-wrap: anywhere; }
+.study-progress { display: flex; align-items: center; gap: 10px; margin: 12px 0 16px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.study-progress .bar { flex: 1; }
+.study-card { width: 100%; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--track); color: var(--text); font: inherit; cursor: pointer; text-align: center; }
+.study-q { font-size: clamp(22px, 5vw, 32px); font-weight: 700; overflow-wrap: anywhere; }
+.study-a { font-size: clamp(18px, 4vw, 24px); color: var(--accent); font-weight: 700; padding-top: 14px; border-top: 1px dashed var(--border); width: 100%; overflow-wrap: anywhere; }
+.study-hint { color: var(--muted); font-size: 12px; }
+.study-actions { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+.study-actions .btn { min-width: 140px; justify-content: center; }
+.study-actions.two .btn { flex: 1; }
+.study-ng { border-color: color-mix(in srgb, #f59e0b 50%, transparent); }
+.study-keys { text-align: center; margin-top: 12px; }
+.study-done { text-align: center; padding: 12px 0 0; }
+.study-done-title { font-size: 22px; font-weight: 700; margin: 8px 0; }
+.study-done .modal-actions { justify-content: center; }
+@media (max-width: 760px) {
+  .nav-item { padding: 6px 2px; flex: 1; min-width: 0; }
+  .nav-list li { flex: 1; min-width: 0; display: flex; }
+  .card-add { grid-template-columns: 1fr; }
+  .deck-card .arrow { display: none; }
+  .study-keys { display: none; }
+}
