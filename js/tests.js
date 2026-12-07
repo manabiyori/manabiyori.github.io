@@ -143,6 +143,8 @@
     $('#td-subjects').innerHTML = rows.join('');
     $('#td-subjects').hidden = !rows.length;
 
+    if (SH.renderTestScores) SH.renderTestScores(t);
+
     // 遅れている予定（前日までに終わっていない）があれば、組み直しを案内
     const late = plans.filter((p) => !p.done && p.date < today()).length;
     $('#td-late').hidden = !(late && n > 0);

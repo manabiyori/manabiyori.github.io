@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="マナビヨリ">
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
   <script>
     // チラつき防止：描画前にテーマを適用
     (function () {
@@ -413,6 +413,17 @@
                 <summary>終了したテスト <span class="count" id="past-count">0</span></summary>
                 <div class="test-list" id="past-list"></div>
               </details>
+
+              <section class="card score-chart-card" id="score-chart-card" hidden>
+                <h2 class="card-title">成績の推移</h2>
+                <p class="muted small-text">教科ごとの得点率（%）。点をタップすると点数が出ます</p>
+                <div class="score-legend" id="score-legend"></div>
+                <div class="score-chart" id="score-chart"></div>
+                <details class="an-table">
+                  <summary>点数を表で見る</summary>
+                  <div class="table-scroll" id="score-table"></div>
+                </details>
+              </section>
             </div>
 
             <aside class="card test-detail" id="test-detail" hidden aria-live="polite">
@@ -427,6 +438,12 @@
                 </div>
               </header>
               <p class="td-memo" id="td-memo"></p>
+
+              <section class="td-scores" id="td-scores" hidden aria-label="テストの点数">
+                <h3 class="td-section">点数の記録</h3>
+                <div id="td-score-rows"></div>
+                <p class="td-score-total" id="td-score-total" aria-live="polite"></p>
+              </section>
 
               <div class="td-progress">
                 <div class="td-progress-head"><span>学習計画の進捗</span><strong id="td-pct">0%</strong></div>
@@ -679,6 +696,7 @@
         </div>
         <div class="field"><span>教科</span><div class="pick-chips" id="ap-subjects" role="group" aria-label="計画に入れる教科"></div></div>
         <div class="field"><span>教科ごとの範囲（ページや単元を日ごとに分けます）</span><div class="ap-ranges" id="ap-ranges"></div></div>
+        <label class="ap-replace" id="ap-weak-row" hidden><input type="checkbox" id="ap-weak" checked><span>前回の点数が低かった教科に、多めに時間を割り振る</span></label>
         <label class="ap-replace" id="ap-replace-row" hidden><input type="checkbox" id="ap-replace"><span id="ap-replace-text"></span></label>
         <div class="ap-result">
           <p class="ap-summary" id="ap-summary" aria-live="polite"></p>
@@ -752,15 +770,16 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/app.js?v=24"></script>
-  <script src="js/timer.js?v=24"></script>
-  <script src="js/todo.js?v=24"></script>
-  <script src="js/plan.js?v=24"></script>
-  <script src="js/tests.js?v=24"></script>
-  <script src="js/analytics.js?v=24"></script>
-  <script src="js/backup.js?v=24"></script>
-  <script src="js/reminders.js?v=24"></script>
-  <script src="js/autoplan.js?v=24"></script>
+  <script src="js/app.js?v=25"></script>
+  <script src="js/timer.js?v=25"></script>
+  <script src="js/todo.js?v=25"></script>
+  <script src="js/plan.js?v=25"></script>
+  <script src="js/tests.js?v=25"></script>
+  <script src="js/analytics.js?v=25"></script>
+  <script src="js/backup.js?v=25"></script>
+  <script src="js/reminders.js?v=25"></script>
+  <script src="js/scores.js?v=25"></script>
+  <script src="js/autoplan.js?v=25"></script>
   <script>
     // オフライン対応（http/https で開いたときだけ。file:// では登録しない）
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

@@ -2,7 +2,7 @@
    ・ページ本体（HTML）はネット優先：更新がすぐ届き、圏外ではキャッシュで開く
    ・CSS/JS/アイコンはキャッシュ優先：?v= 付きなので更新時はURLごと変わる
    ・ユーザーの学習データはLocalStorageにあり、ここでは一切扱わない */
-const VERSION = 'v25';
+const VERSION = 'v26';
 const CACHE = `studyhub-${VERSION}`;
 const ASSETS = [
   './',
@@ -10,16 +10,17 @@ const ASSETS = [
   './manifest.webmanifest',
   './privacy.html',
   './terms.html',
-  './css/style.css?v=24',
-  './js/app.js?v=24',
-  './js/timer.js?v=24',
-  './js/todo.js?v=24',
-  './js/plan.js?v=24',
-  './js/tests.js?v=24',
-  './js/analytics.js?v=24',
-  './js/backup.js?v=24',
-  './js/reminders.js?v=24',
-  './js/autoplan.js?v=24',
+  './css/style.css?v=25',
+  './js/app.js?v=25',
+  './js/timer.js?v=25',
+  './js/todo.js?v=25',
+  './js/plan.js?v=25',
+  './js/tests.js?v=25',
+  './js/analytics.js?v=25',
+  './js/backup.js?v=25',
+  './js/reminders.js?v=25',
+  './js/scores.js?v=25',
+  './js/autoplan.js?v=25',
   './js/ga.js?v=1',
   './icons/icon.svg',
   './icons/icon-192.png',

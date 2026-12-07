@@ -43,6 +43,20 @@
     return ok ? { kind: s.kind, from, to } : { kind: 'none', from: null, to: null };
   }
 
+  /** total を weights に比例して整数で分ける（最大剰余法）。total >= 要素数 なら全員1以上 */
+  function allocate(total, weights) {
+    const n = weights.length;
+    const base = total >= n ? 1 : 0;
+    const rest = total - base * n;
+    const sum = weights.reduce((a, w) => a + w, 0);
+    const raw = weights.map((w) => (rest * w) / sum);
+    const out = raw.map((r) => base + Math.floor(r));
+    let left = total - out.reduce((a, c) => a + c, 0);
+    const order = raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    for (let j = 0; left > 0; j = (j + 1) % n, left--) out[order[j][1]]++;
+    return out;
+  }
+
   /**
    * 計画を作る（画面に依存しない純粋な関数）
    * @param {object} o
@@ -50,13 +64,14 @@
    *   dailyMin        : 1日の勉強時間（分）
    *   restDays        : 休む曜日の配列（0=日〜6=土）
    *   reviewDays      : 最後の総復習の日数
-   *   subjects        : [{ id, name, material, kind, from, to }]
+   *   subjects        : [{ id, name, material, kind, from, to, weight? }]（weight：割り振りの重み。既定1）
    * @returns {{ ok: true, plans: [{date, subjectId, title, minutes}], studyDays, reviewDays, days }
    *          | { ok: false, error: string }}
    */
   function buildPlan(o) {
     const subjects = (o.subjects || []).map((s) => ({
       id: s.id || '', name: String(s.name || '').trim() || '未分類',
+      weight: Number(s.weight) > 0 && Number(s.weight) <= 10 ? Number(s.weight) : 1,
       material: String(s.material || '').replace(/\s+/g, ' ').trim().slice(0, 30), ...normalizeRange(s),
     }));
     if (!subjects.length) return { ok: false, error: '教科を1つ以上選んでください' };
@@ -85,8 +100,8 @@
     if (studyDays.length * perDay < S) perDay = Math.min(S, Math.ceil(S / studyDays.length));
     const total = studyDays.length * perDay;
 
-    // コマを教科に均等に配分（端数は上の教科から）
-    const counts = subjects.map((_, i) => Math.floor(total / S) + (i < total % S ? 1 : 0));
+    // コマを教科の重み（点数が低い教科ほど大きい。既定は均等）に比例して配分。全教科に最低1コマ
+    const counts = allocate(total, subjects.map((s) => s.weight));
 
     // 日ごとに、残りコマが多い教科から順に入れる（同じ日に同じ教科は入れない）
     const remaining = counts.slice();
@@ -236,11 +251,14 @@
 
   function renderRows() {
     const ids = [...$('#ap-subjects').querySelectorAll('[aria-pressed="true"]')].map((b) => b.dataset.id);
+    const latest = SH.latestScores ? SH.latestScores() : new Map();
+    $('#ap-weak-row').hidden = !ids.some((id) => latest.has(id));
     $('#ap-ranges').innerHTML = ids.map((id) => {
       const s = getSubject(id);
       const r = rangeInputs.get(id) || { material: '', kind: 'page', from: '', to: '' };
+      const sc = latest.get(id);
       return `<div class="ap-row" data-id="${escapeHTML(id)}">
-        <span class="chip" data-color="${s.color}">${escapeHTML(s.name)}</span>
+        <span class="ap-sub"><span class="chip" data-color="${s.color}">${escapeHTML(s.name)}</span>${sc ? `<small class="muted" title="${escapeHTML(sc.testName)}">前回 ${sc.pct}%</small>` : ''}</span>
         <input class="input" data-k="material" type="text" maxlength="30" value="${escapeHTML(r.material)}" placeholder="教材（例：ワーク）" aria-label="${escapeHTML(s.name)}の教材">
         <select class="select" data-k="kind" aria-label="${escapeHTML(s.name)}の範囲の種類">
           ${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${k === r.kind ? ' selected' : ''}>${v.label}</option>`).join('')}
@@ -256,13 +274,24 @@
 
   function readOptions() {
     const t = SH.getTest(testId);
+    const latest = SH.latestScores ? SH.latestScores() : new Map();
+    const useWeak = !$('#ap-weak-row').hidden && $('#ap-weak').checked;
     const subjects = [...$('#ap-ranges').querySelectorAll('.ap-row')].map((row) => {
       const v = (k) => row.querySelector(`[data-k="${k}"]`).value;
       const id = row.dataset.id;
       const r = { material: v('material'), kind: v('kind'), from: v('from'), to: v('to') };
       rangeInputs.set(id, r);
-      return { id, name: getSubject(id).name, ...r };
+      return { id, name: getSubject(id).name, ...r, weight: 1 };
     });
+    // 点数の低い教科を多めに：選んだ教科の平均得点率との差で重みをつける（平均より25%低い→2倍、高い教科は最小0.5倍）
+    const scored = subjects.map((x) => latest.get(x.id)).filter(Boolean);
+    if (useWeak && scored.length) {
+      const mean = scored.reduce((a, x) => a + x.pct, 0) / scored.length;
+      subjects.forEach((x) => {
+        const sc = latest.get(x.id);
+        if (sc) x.weight = Math.min(2, Math.max(0.5, 1 + (mean - sc.pct) / 25));
+      });
+    }
     const restDays = pickedRest($('#ap-rest'));
     return {
       start: $('#ap-start').value, testDate: t.date, dailyMin: $('#ap-min').value,

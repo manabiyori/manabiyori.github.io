@@ -24,7 +24,8 @@ Webサーバー（http/https）で公開すると、オフラインでも開け�
 ├── js/analytics.js 学習分析（SVGグラフ・ライブラリ不使用）
 ├── js/backup.js    データのバックアップ・復元
 ├── js/reminders.js 期限のお知らせ（ダッシュボードの「期限が近いもの」と通知）
-├── js/autoplan.js  テストまでの勉強計画を自動で作る
+├── js/autoplan.js  テストまでの勉強計画を自動で作る・計画の組み直し
+├── js/scores.js    テストの点数記録・成績の推移グラフ
 ├── js/ga.js        アクセス解析（Google アナリティクス）
 ├── manifest.webmanifest  ホーム画面に追加するための設定（PWA）
 ├── sw.js           オフライン対応（Service Worker）
@@ -166,6 +167,14 @@ Webサーバー（http/https）で公開すると、オフラインでも開け�
 - **計画の組み直し**：テスト日より前に終わっていない予定があると、テスト画面に「遅れている予定が○件あります」と表示。「組み直す」で、終わっていない予定を順番を変えずに今日からテスト前日までへ均等に並べ直す（予定が日数より少ないときは、最後の予定をテスト前日に残す）。プレビュー・元に戻す付き
 - 休む曜日は端末に覚えておき（キー `studyhub:autoplan`、バックアップ対象外）、自動計画と組み直しの両方で使う
 
+## テストの点数記録（公開後の追加機能）
+- 実施日を過ぎたテストを開くと「点数の記録」欄が出る。教科ごとに点数・満点（既定100）・平均点（任意）を入力すると自動保存
+- 前回のテスト（同じ教科の点数がある直近のテスト）からの差を表示（満点が同じなら「＋5点」、違えば得点率の差「＋5%」）
+- 合計・得点率と「平均点以上の教科数」を表示
+- テスト画面の「成績の推移」：教科ごとの得点率の折れ線グラフ（直近8回）。「点数を表で見る」で表でも確認できる
+- 自動計画：前回の点数がある教科には「前回 ○%」を表示し、「点数が低かった教科に多めに時間を割り振る」（既定でオン）を選べる。選んだ教科の平均得点率より25%低い教科は約2倍、高い教科は最小で半分の時間に
+- バックアップにも含まれる（読み込み時に点数・満点・平均点の範囲を検証）
+
 ## 勉強のコツ（記事）
 検索から利用者を増やし、広告審査（AdSense）にも必要な「読める内容」を用意するための記事ページです。
 - 記事（全20本・6カテゴリ）：ポモドーロ／テスト計画／やる気／集中力／暗記／記録／ToDo／テストの振り返り／習慣／休憩／睡眠／朝と夜／英単語／数学／ノート／長期休みの計画／音楽／受験の始め方／スキマ時間／テスト前日・当日
@@ -227,7 +236,7 @@ Webサーバー（http/https）で公開すると、オフラインでも開け�
   sessions: [{ id, runId, date, subjectId, minutes, endedAt, source }],  // source: timer|manual
   tasks:    [{ id, title, subjectId, priority, due, done, createdAt, doneAt }],  // priority: high|mid|low, due: YYYY-MM-DD or ''
   plans:    [{ id, date, subjectId, title, minutes, done, testId, createdAt }],  // minutes: 目安（null可）
-  tests:    [{ id, name, date, subjectIds, memo, createdAt }]
+  tests:    [{ id, name, date, subjectIds, memo, createdAt, scores }]  // scores: [{ subjectId, score, max, avg }]（avg は null 可）
 }
 // 実行中のタイマー状態は別キー `studyhub:timer`、復元前の控えは `studyhub:v1:snapshot` に保存（どちらもバックアップ対象外）
 ```

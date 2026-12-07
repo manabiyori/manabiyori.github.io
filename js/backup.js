@@ -35,6 +35,23 @@
   const time = (v) => num(v, 0, 8.64e15);
   const bool = (v) => v === true;
 
+  /** テストの点数 [{ subjectId, score, max, avg }]。不正な項目は読み込まない */
+  function cleanScores(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const s of list.slice(0, 50)) {
+      if (!isObj(s) || !isId(s.subjectId) || seen.has(s.subjectId)) continue;
+      const max = num(s.max, 1, 1000);
+      const score = max === null ? null : num(s.score, 0, max);
+      if (score === null) continue;
+      const avg = num(s.avg, 0, max);
+      seen.add(s.subjectId);
+      out.push({ subjectId: s.subjectId, score, max: Math.round(max), avg });
+    }
+    return out;
+  }
+
   /** 配列を検証しながら作り直す。不正な項目は捨てて数を数える */
   function cleanList(list, max, fn, dropped, key) {
     if (!Array.isArray(list)) return [];
@@ -106,6 +123,7 @@
         id: t.id, name, date: t.date,
         subjectIds: Array.isArray(t.subjectIds) ? [...new Set(t.subjectIds.filter(isId))].slice(0, 50) : [],
         memo: str(t.memo, 200), createdAt: time(t.createdAt) ?? Date.now(),
+        scores: cleanScores(t.scores),
       };
     }, dropped, 'テスト');
 
@@ -167,6 +185,7 @@
         const copy = { ...item };
         if ('subjectId' in copy) copy.subjectId = fix(copy.subjectId);
         if (Array.isArray(copy.subjectIds)) copy.subjectIds = copy.subjectIds.map(fix).filter(Boolean);
+        if (Array.isArray(copy.scores)) copy.scores = copy.scores.map((s) => ({ ...s, subjectId: fix(s.subjectId) })).filter((s) => s.subjectId);
         out[key].push(copy);
         ids.add(item.id);
         added[key]++;

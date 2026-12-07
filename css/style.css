@@ -1177,3 +1177,35 @@ button, a, summary, label, .check, .switch, .cal-day { -webkit-tap-highlight-col
 .td-late[hidden] { display: none; }
 .rp-lead { margin: -4px 0 14px; }
 .ap-moved { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+/* ===== テストの点数記録・成績の推移 ===== */
+.td-scores { margin-top: 4px; }
+.score-row { display: grid; grid-template-columns: 64px minmax(0, 2fr) minmax(0, 1fr) 46px; align-items: center; gap: 6px; margin-top: 8px; }
+.score-row .input { padding-left: 8px; padding-right: 4px; min-width: 0; }
+.score-row .chip { justify-self: start; }
+.score-inputs { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.score-inputs .input { flex: 1; width: 0; }
+.score-avg { width: 100%; }
+.score-diff { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.score-diff.up { color: #0a8a2a; }
+.score-diff.down { color: #c2410c; }
+.score-diff.same { color: var(--muted); }
+[data-theme="dark"] .score-diff.up { color: #34d399; }
+[data-theme="dark"] .score-diff.down { color: #fb923c; }
+.td-score-total { margin: 10px 0 0; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.score-chart-card { margin-top: 16px; }
+.score-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.score-chart svg { display: block; width: 100%; height: auto; }
+.sc-grid { stroke: var(--border); stroke-width: 1; }
+.sc-axis { fill: var(--muted); font-size: 11px; }
+.sc-name { font-size: 10px; }
+.sc-line { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.sc-dot { fill: var(--surface-solid); stroke: var(--c); stroke-width: 2.5; cursor: pointer; }
+.data-table tbody th small { display: block; color: var(--muted); font-size: 11px; }
+.ap-sub { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ap-sub small { font-size: 11px; }
+@media (max-width: 560px) {
+  .score-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 46px; }
+  .score-row .chip { grid-column: 1 / -1; }
+  .ap-sub { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
+}
